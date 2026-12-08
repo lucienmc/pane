@@ -40,11 +40,20 @@ object Theme {
     /** A panel's background. */
     const val PANEL = 0xE0111214.toInt()
 
-    /** A row or tab picked, on a panel. */
+    /** A box on a panel: a card, a list, a preview. Darker than what is in it. */
+    const val CARD = 0xFF1B1C21.toInt()
+
+    /** A row or tab picked, on a panel; a button. */
     const val RAISED = 0xFF26272D.toInt()
 
     /** Under the mouse, on a panel. */
     const val HOVER = 0x18FFFFFF
+
+    /** A button under the mouse. */
+    const val RAISED_HOVER = 0xFF3A3C43.toInt()
+
+    /** The primary button under the mouse. */
+    const val ACCENT_HOVER = 0xFF6D79F5.toInt()
 
     /** A text field's background. */
     const val FIELD = 0xFF2B2D31.toInt()
@@ -78,6 +87,9 @@ object Theme {
     /** Tokens, warnings. */
     const val WARN = 0xFFFF8A5C.toInt()
 
+    /** The skyblocknet-bot. */
+    const val BOT = 0xFF3DD6B8.toInt()
+
     /** Chest memory. */
     const val CHEST = 0xFFFFBF33.toInt()
 
@@ -87,15 +99,18 @@ object Theme {
         if (accent != null) g.fill(x, y, x + 2, y + h, accent)
     }
 
+    /** A box on a panel, as cards and lists are. */
+    fun box(g: GuiGraphics, x: Int, y: Int, w: Int, h: Int) = g.fill(x, y, x + w, y + h, CARD)
+
     /** A small heading in capitals, as the panels' sections have. */
     fun heading(g: GuiGraphics, font: Font, text: String, x: Int, y: Int) = g.drawString(font, text.uppercase(), x, y, FAINT, false)
 
     /** A flat button: its label centered, the accent when [primary], lighter under the mouse. */
     fun button(g: GuiGraphics, font: Font, label: String, x: Int, y: Int, w: Int, h: Int, hover: Boolean, primary: Boolean = false) {
         val bg = when {
-            primary && hover -> 0xFF6D79F5.toInt()
+            primary && hover -> ACCENT_HOVER
             primary -> ACCENT
-            hover -> 0xFF3A3C43.toInt()
+            hover -> RAISED_HOVER
             else -> RAISED
         }
         g.fill(x, y, x + w, y + h, bg)

@@ -1,0 +1,40 @@
+package dev.pane
+
+import net.minecraft.client.Minecraft
+import net.minecraft.client.gui.GuiGraphics
+import net.minecraft.client.gui.components.Button
+import net.minecraft.network.chat.Component
+import net.minecraft.world.item.ItemStack
+
+/**
+ * A flat button, Pane's: [Theme.RAISED], lighter under the mouse, the accent when [primary]. An item before its
+ * label if given. [picked] marks the tab or choice in use with an accent line under it; inactive, it fades.
+ */
+open class FlatButton(x: Int, y: Int, w: Int, h: Int, label: Component, private val icon: ItemStack? = null, onPress: OnPress) :
+    Button(x, y, w, h, label, onPress, DEFAULT_NARRATION) {
+    var primary = false
+    var picked = false
+
+    override fun renderWidget(g: GuiGraphics, mx: Int, my: Int, delta: Float) {
+        val hover = active && isHoveredOrFocused
+        val bg = when {
+            !active -> Theme.alpha(Theme.RAISED, 0x90)
+            primary && hover -> Theme.ACCENT_HOVER
+            primary -> Theme.ACCENT
+            hover -> Theme.RAISED_HOVER
+            else -> Theme.RAISED
+        }
+        g.fill(x, y, x + width, y + height, bg)
+        if (picked) g.fill(x, y + height - 2, x + width, y + height, Theme.ACCENT)
+        val font = Minecraft.getInstance().font
+        val color = if (active) Theme.TEXT else Theme.FAINT
+        val ty = y + (height - 8) / 2
+        if (icon != null && height >= 18) {
+            g.renderItem(icon, x + 3, y + (height - 16) / 2)
+            g.drawString(font, Theme.fit(font, message.string, width - 26), x + 22, ty, color, false)
+        } else {
+            val text = Theme.fit(font, message.string, width - 6)
+            g.drawString(font, text, x + (width - font.width(text) + 1) / 2, ty, color, false)
+        }
+    }
+}
