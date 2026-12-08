@@ -3,7 +3,7 @@ package dev.pane
 import net.minecraft.client.gui.Font
 import net.minecraft.client.gui.GuiGraphics
 
-/** A timer on a toast card: an icon, a text and a 2px bar under it. [Ring] is its compact form. */
+/** A timer on a card, a stripe in its color: an icon, a text and a 2px bar under it. [Ring] is its compact form. */
 object Card {
     const val H = 22
 
@@ -18,7 +18,7 @@ object Card {
     fun draw(g: GuiGraphics, font: Font, icon: Icon, x: Int, y: Int, w: Int, a: Float, color: Int, fill: Float, text: String) {
         val alpha = (a * 255).toInt()
         g.setColor(1f, 1f, 1f, a)
-        Theme.card(g, x, y, w, H)
+        Theme.card(g, x, y, w, H, color)
         icon.draw(g, x + 3, y + 3)
         g.setColor(1f, 1f, 1f, 1f)
         g.drawString(font, text, x + TEXT_X, y + 5, Theme.alpha(color, alpha), true)

@@ -9,6 +9,8 @@ import net.minecraft.network.chat.Style
 /** A flat text field, Pane's: [Theme.FIELD], an accent line under it while typing in it, its hint [Theme.FAINT]. */
 class FlatField(font: Font, x: Int, y: Int, w: Int, h: Int, hint: String) :
     EditBox(font, x + PAD, y, w - PAD * 2, h, Component.literal(hint)) {
+    constructor(font: Font, x: Int, y: Int, w: Int, h: Int, message: Component) : this(font, x, y, w, h, message.string)
+
     init {
         setBordered(false)
         setTextColor(Theme.TEXT)

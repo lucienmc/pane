@@ -12,8 +12,6 @@ enum class HudAnchor { HOTBAR, TOP_LEFT, TOP_CENTER, TOP_RIGHT, LEFT, RIGHT, BOT
  * restyles them like the rest of the game, and text in chat colors.
  */
 object Theme {
-    private val WINDOW_TEX = ResourceLocation("textures/gui/advancements/window.png")
-    private val TOAST_TEX = ResourceLocation("textures/gui/toasts.png")
 
     const val TEXT = 0xFFFFFFFF.toInt()
     /** Labels. */
@@ -21,19 +19,6 @@ object Theme {
 
     /** Headings and meta: times, coordinates. Light enough to read on a panel. */
     const val FAINT = 0xFF8A8D93.toInt()
-    const val GREEN = 0xFF55FF55.toInt()
-    const val RED = 0xFFFF5555.toInt()
-    const val GOLD = 0xFFFFAA00.toInt()
-    const val YELLOW = 0xFFFFFF55.toInt()
-    const val AQUA = 0xFF55FFFF.toInt()
-    const val PURPLE = 0xFFFF55FF.toInt()
-
-    /** The advancements window: an 18px title bar, the content area inside the frame. */
-    fun window(g: GuiGraphics, x: Int, y: Int, w: Int, h: Int) {
-        // its middle is see-through: darken what shows through
-        g.fill(x + 9, y + 18, x + w - 9, y + h - 9, 0xC0000000.toInt())
-        g.blitNineSliced(WINDOW_TEX, x, y, w, h, 9, 18, 9, 9, 252, 140, 0, 0)
-    }
 
     // ---- the flat look: the mob arena's panel, the chest preview, the chat app
 
@@ -117,8 +102,8 @@ object Theme {
         g.drawString(font, label, x + (w - font.width(label)) / 2, y + (h - 8) / 2, TEXT, false)
     }
 
-    /** A toast's panel, as a card. */
-    fun card(g: GuiGraphics, x: Int, y: Int, w: Int, h: Int) = g.blitNineSliced(TOAST_TEX, x, y, w, h, 4, 4, 160, 32, 0, 0)
+    /** A card over the game (a HUD timer, a toast): a flat panel, with its owner's stripe if given. */
+    fun card(g: GuiGraphics, x: Int, y: Int, w: Int, h: Int, accent: Int? = null) = panel(g, x, y, w, h, accent)
 
     fun alpha(color: Int, alpha: Int): Int = (alpha shl 24) or (color and 0xFFFFFF)
 

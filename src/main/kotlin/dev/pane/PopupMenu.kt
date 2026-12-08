@@ -92,7 +92,7 @@ object PopupMenu {
             }
             g.drawString(font, item.label, x + 6 + ICON_W, iy + 2, color, false)
             when (item.checked) {
-                true -> g.drawString(font, "✔", x + w - 4 - font.width("✔"), iy + 2, if (over) Theme.TEXT else Theme.GREEN, false)
+                true -> g.drawString(font, "✔", x + w - 4 - font.width("✔"), iy + 2, if (over) Theme.TEXT else Theme.MONEY, false)
                 false -> g.drawString(font, "✘", x + w - 4 - font.width("✘"), iy + 2, if (over) Theme.TEXT else Theme.FAINT, false)
                 null -> {}
             }
