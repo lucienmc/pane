@@ -7,7 +7,6 @@ import net.minecraft.client.gui.GuiGraphics
  * Items from the game stand for things that are items; these for the rest.
  */
 enum class PixelIcon(val color: Int, private vararg val rows: String) {
-    CHESTS(Theme.CHEST, ".........", "#########", "#.......#", "#.......#", "####w####", "#...w...#", "#.......#", "#########", "........."),
     CROPPERS(Theme.MONEY, "....#....", "...###...", "..#.#.#..", "....#....", ".#..#..#.", "..#.#.#..", "...###...", "....#....", "..#####.."),
     ISLANDS(Theme.MONEY, ".........", "...ww....", "..wwww...", "...ww....", "#########", ".#######.", "..#####..", "...###...", "....#...."),
     MONEY(Theme.MONEY, "..#####..", ".#.....#.", "#..www..#", "#..w....#", "#..www..#", "#....w..#", "#..www..#", ".#.....#.", "..#####.."),
