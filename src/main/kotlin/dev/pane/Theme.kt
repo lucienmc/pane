@@ -2,14 +2,10 @@ package dev.pane
 
 import net.minecraft.client.gui.Font
 import net.minecraft.client.gui.GuiGraphics
-import net.minecraft.resources.ResourceLocation
-
-/** Where a HUD block sits on the screen. */
-enum class HudAnchor { HOTBAR, TOP_LEFT, TOP_CENTER, TOP_RIGHT, LEFT, RIGHT, BOTTOM_LEFT, BOTTOM_RIGHT }
 
 /**
- * Vanilla's look: panels cut from Minecraft's own GUI textures, so that a resource pack (Unique Dark)
- * restyles them like the rest of the game, and text in chat colors.
+ * The flat look's tokens and its simplest drawing: colors (surfaces, text, the accent, one per mod or kind of stat),
+ * panels with an owner's stripe, headings, buttons, text cut or scaled to fit.
  */
 object Theme {
     const val TEXT = 0xFFFFFFFF.toInt()
@@ -115,35 +111,8 @@ object Theme {
         g.pose().popPose()
     }
 
-    /** A label on the left and its value on the right. */
-    fun row(g: GuiGraphics, font: Font, x: Int, y: Int, w: Int, label: String, value: String, color: Int) {
-        g.drawString(font, label, x, y, MUTED, false)
-        g.drawString(font, value, x + w - font.width(value), y, color, false)
-    }
-
     fun fit(font: Font, text: String, width: Int): String {
         if (font.width(text) <= width) return text
         return font.plainSubstrByWidth(text, maxOf(0, width - font.width("…"))) + "…"
-    }
-
-    /**
-     * Where a w×h HUD block goes: at its anchor ([HudAnchor.HOTBAR] is right of it, where the offhand
-     * slot would be, mirrored), moved by the offsets, kept on screen. Returns its x and y.
-     */
-    fun place(g: GuiGraphics, anchor: HudAnchor, w: Int, h: Int, offX: Int, offY: Int): Pair<Int, Int> {
-        val sw = g.guiWidth()
-        val sh = g.guiHeight()
-        val m = 4
-        val (x, y) = when (anchor) {
-            HudAnchor.HOTBAR -> sw / 2 + 91 + 6 to sh - h - 1
-            HudAnchor.TOP_LEFT -> m to m
-            HudAnchor.TOP_CENTER -> (sw - w) / 2 to m
-            HudAnchor.TOP_RIGHT -> sw - w - m to m
-            HudAnchor.LEFT -> m to (sh - h) / 2
-            HudAnchor.RIGHT -> sw - w - m to (sh - h) / 2
-            HudAnchor.BOTTOM_LEFT -> m to sh - h - m
-            HudAnchor.BOTTOM_RIGHT -> sw - w - m to sh - h - m
-        }
-        return (x + offX).coerceIn(0, maxOf(0, sw - w)) to (y + offY).coerceIn(0, maxOf(0, sh - h))
     }
 }

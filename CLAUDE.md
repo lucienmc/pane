@@ -29,9 +29,9 @@ cd ../skyblocknet-economy && ./gradlew build
   `INFO`, `TIME`, `WARN`, `CHEST`). Naming them by owner is on purpose: a mod's stripe is its own color.
 - `Theme.panel` is a panel on a screen; `Theme.card` the same look for something over the game (a HUD timer, a toast).
   Keep both names: callers say which they draw.
-- Some pieces have one user today, the economy mods: `Fmt`, `Card`, `Ring`, `Vignette`, `Icon`, `IconButton`,
-  `Confirm`, `HudAnchor` and `Theme.place`, `Theme.row`. Don't add more of that kind: what only one mod draws stays
-  in that mod.
+- What only one mod draws stays in that mod, not here: the HUD timer cards and rings, `HudAnchor` and the trader's
+  face live in the economy's `core`, its stat rows in `bot`. `Fmt` (money, durations), `Vignette` and `Confirm` are
+  here because two of the Skynet mods use each and they share nothing else; Parley uses none of the three.
 - Data in `<game dir>/pane/` (only `faces.json`, the skins looked up for players not in the player list).
 - Kotlin, ktlint_official style, `java`/`javax`/`kotlin` imports last; nothing runs ktlint yet and lines go to about
   160 columns. No migration code. No em dash in UI text, comments or commit messages. KDoc in the codebase's voice:
@@ -50,7 +50,9 @@ Each is used the same way: a hand-drawn screen draws them each frame, at the pla
   `place(top, bottom, content)`, then `render`; `press` from `mouseClicked`, `by` from the wheel.
 - `FlatField`: a text field that draws its own box and focus line; `place` it each frame; `clearable` for a cross.
 - `FlatArea`: the many-line kin, as tall as its text from `minLines` to `maxLines`; its width is fixed when made.
-- `FlatButton`, `IconButton`: as widgets, for screens built of vanilla widgets (`picked` marks a tab in use).
+- `FlatButton`: as a widget, for screens built of vanilla widgets; an `ItemStack` for an icon before its label,
+  `primary`, `picked` (a tab in use).
+- `Icon`: a 16px icon (`Icon.of(item)`), as toasts and HUD cards take one.
 - `PopupMenu`: the right-click menu, one open at a time, drawn and clicked in screen coordinates; `Item(checked = ...)`
   toggles, `danger` items in red, `PopupMenu.sub` a menu to the side, `separator()`.
 - `Ask` (the game's yes/no screen, then back), `Confirm` (a second click within a few seconds).
