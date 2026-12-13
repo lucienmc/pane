@@ -17,7 +17,7 @@ import java.util.UUID
 
 /**
  * Players' skins, for their faces. Someone in the player list has theirs from the server; anyone else's is
- * looked up from Mojang once, and what it found is kept in skynet/faces.json, so the next session draws them at
+ * looked up from Mojang once, and what it found is kept in pane/faces.json, so the next session draws them at
  * once without asking again. The skin images themselves are in the game's own skin cache. A kept skin older
  * than three days is drawn, and looked up again behind it.
  */
