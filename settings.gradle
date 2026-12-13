@@ -1,0 +1,13 @@
+// Pane alone. Other builds (parley, skyblocknet-economy) take it in as their ':pane' project from ../pane,
+// so build.gradle names its plugins without versions: the versions are here, or in the build that takes it in.
+pluginManagement {
+    repositories {
+        maven { url = 'https://maven.fabricmc.net/' }
+        gradlePluginPortal()
+    }
+    plugins {
+        id 'fabric-loom' version "${loom_version}"
+        id 'org.jetbrains.kotlin.jvm' version "${kotlin_version}"
+    }
+}
+rootProject.name = 'pane'
