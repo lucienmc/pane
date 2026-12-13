@@ -267,8 +267,14 @@ class SettingsScreen(private val mods: List<Settings>, private val parent: Scree
             is Action -> {
                 val bx = right - control
                 val overB = mx in bx until right && my in cy - 8 until cy + 8
-                Theme.button(g, font, row.button, bx, cy - 8, control, 16, overB)
-                hits += Hit(bx, cy - 8, control, 16) { row.run() }
+                val asking = row.confirm && confirm.asking(row)
+                if (asking) {
+                    g.fill(bx, cy - 8, right, cy + 8, Theme.ARENA)
+                    g.drawString(font, "Sure?", bx + (control - font.width("Sure?")) / 2, cy - 4, Theme.TEXT, false)
+                } else {
+                    Theme.button(g, font, row.button, bx, cy - 8, control, 16, overB)
+                }
+                hits += Hit(bx, cy - 8, control, 16) { if (!row.confirm || confirm.ask(row)) row.run() }
             }
             else -> {}
         }

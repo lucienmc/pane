@@ -135,7 +135,10 @@ class Swatches(
 }
 
 /** A button on the right that does something: open a screen, test a sound. */
-class Action(label: String, val button: String, val run: () -> Unit) : Setting(label)
+class Action(label: String, val button: String, val run: () -> Unit) : Setting(label) {
+    /** Something that can't be undone (deleting): asks for a second click first. */
+    var confirm = false
+}
 
 /** Drawn by the mod: a preview, a count. [draw] gets the row's x, y and width. */
 class Custom(label: String, val height: Int, val draw: (GuiGraphics, Int, Int, Int) -> Unit) : Setting(label)
