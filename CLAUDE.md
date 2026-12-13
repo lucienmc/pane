@@ -1,7 +1,7 @@
 # Pane
 
 The shared look of the Skynet mods and Parley: `Theme` tokens, flat panels, `FlatButton`, `IconButton`, `FlatField`,
-popup menus, dialogs, `PixelIcon`, `Fmt`, `KeyNames`, players' faces. Fabric, Minecraft 1.20.1, Mojang mappings,
+popup menus, dialogs, `PixelIcon`, `Fmt`, players' faces. Fabric, Minecraft 1.20.1, Mojang mappings,
 Kotlin (ktlint_official). Depends on nothing but Fabric.
 
 Brand and design system: https://claude.ai/artifact/6RqCf1CHdVzaHbAKCY2mgw

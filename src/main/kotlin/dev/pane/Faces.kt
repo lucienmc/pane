@@ -90,17 +90,8 @@ object Faces {
 
     private val LOG = LoggerFactory.getLogger("pane")
 
-    /** In the game folder's pane/; taken over from uikit/ or skynet/, where it was kept before. */
-    private fun path(): Path? = runCatching {
-        val game = FabricLoader.getInstance().gameDir
-        val path = game.resolve("pane").resolve("faces.json")
-        val old = listOf("uikit", "skynet").map { game.resolve(it).resolve("faces.json") }.firstOrNull { Files.exists(it) }
-        if (!Files.exists(path) && old != null) {
-            Files.createDirectories(path.parent)
-            Files.copy(old, path)
-        }
-        path
-    }.getOrNull()
+    /** In the game folder's pane/. */
+    private fun path(): Path? = runCatching { FabricLoader.getInstance().gameDir.resolve("pane").resolve("faces.json") }.getOrNull()
 
     private fun saved(): HashMap<String, Saved> {
         saved?.let { return it }
