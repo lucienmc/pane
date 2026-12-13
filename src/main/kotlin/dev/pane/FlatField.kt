@@ -18,6 +18,14 @@ class FlatField(font: Font, x: Int, y: Int, w: Int, h: Int, hint: String) :
         setHint(Component.literal(hint).withStyle(Style.EMPTY.withColor(Theme.FAINT and 0xFFFFFF)))
     }
 
+    /** Moved and sized as [FlatField]'s constructor places it: x and w its box's, with the padding. */
+    fun place(x: Int, y: Int, w: Int, h: Int) {
+        this.x = x + PAD
+        this.y = y
+        width = w - PAD * 2
+        height = h
+    }
+
     override fun renderWidget(g: GuiGraphics, mx: Int, my: Int, delta: Float) {
         if (!isVisible) return
         g.fill(x - PAD, y, x + width + PAD, y + height, Theme.FIELD)
