@@ -12,8 +12,8 @@ enum class HudAnchor { HOTBAR, TOP_LEFT, TOP_CENTER, TOP_RIGHT, LEFT, RIGHT, BOT
  * restyles them like the rest of the game, and text in chat colors.
  */
 object Theme {
-
     const val TEXT = 0xFFFFFFFF.toInt()
+
     /** Labels. */
     const val MUTED = 0xFFA0A3A9.toInt()
 

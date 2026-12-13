@@ -23,7 +23,6 @@ class SettingsScreen(private val mods: List<Settings>, private val parent: Scree
     Screen(Component.literal(mods.singleOrNull()?.title ?: "Settings")) {
     constructor(settings: Settings, parent: Screen?) : this(listOf(settings), parent)
 
-
     /** At first, [start]'s first page, else the first mod's. */
     private var page: Page? = (start ?: mods.firstOrNull())?.pages?.firstOrNull()
     private var query = ""

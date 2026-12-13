@@ -12,8 +12,9 @@ Use these rather than drawing a control by hand in a screen; a control two scree
 
 - `Theme`: colors, `panel`/`card` (flat, an owner's 2px stripe), `heading`, `box`, `button`, `fit`, `big`.
 - `Hits`: a hand-drawn screen's click regions for this frame (last added on top), and the controls that add their
-  own: `button`, `chip` (a toggle), `icon` (a `PixelIcon` as a square button or toggle). Clear it each frame,
+  own: `button`, `icon` (a `PixelIcon` as a square button or toggle). Clear it each frame,
   `click` it from `mouseClicked`.
+- `ScrollBar`: a column's scroll and the thin bar on its right edge, dragged or clicked; `place` it each frame.
 - `FlatField`: a text field that draws its own box and focus line; `place` it each frame; `clearable` for a cross.
 - `FlatArea`: the many-line kin, as tall as its text from `minLines` to `maxLines`; its width is fixed when made.
 - `FlatButton`, `IconButton`: as widgets, for screens built of widgets.
