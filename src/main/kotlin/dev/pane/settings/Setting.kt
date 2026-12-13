@@ -50,9 +50,13 @@ sealed class ValueSetting<T>(
         default?.let { put(it()) }
     }
 
+    /** What is kept of a value given: trimmed, say. */
+    protected open fun clean(value: T): T = value
+
     fun put(value: T) {
-        if (value == get()) return
-        set(value)
+        val v = clean(value)
+        if (v == get()) return
+        set(v)
         onChange()
     }
 }
@@ -105,6 +109,11 @@ class Text(label: String, get: () -> String, set: (String) -> Unit, default: (()
 
     /** Wide: the field takes the row, the label above it. For regexes, commands, anything long. */
     var wide = false
+
+    /** What is kept of what is typed: trimmed, a "/" taken off. The field shows what was typed. */
+    var cleaner: (String) -> String = { it }
+
+    override fun clean(value: String): String = cleaner(value)
 }
 
 /** A whole number typed, in [range]. */

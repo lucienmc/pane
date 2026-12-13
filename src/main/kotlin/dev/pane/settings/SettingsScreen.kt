@@ -18,13 +18,14 @@ import java.util.IdentityHashMap
  * page's rows on the right. A changed row has the accent's stripe on its left and a reset by its control. Changes
  * apply at once; each mod saves on closing.
  */
-class SettingsScreen(private val mods: List<Settings>, private val parent: Screen?) :
+class SettingsScreen(private val mods: List<Settings>, private val parent: Screen?, start: Settings? = null) :
     Screen(Component.literal(mods.singleOrNull()?.title ?: "Settings")) {
     constructor(settings: Settings, parent: Screen?) : this(listOf(settings), parent)
 
     private class Hit(val x: Int, val y: Int, val w: Int, val h: Int, val drag: ((Double) -> Unit)? = null, val click: () -> Unit)
 
-    private var page: Page? = mods.firstOrNull()?.pages?.firstOrNull()
+    /** At first, [start]'s first page, else the first mod's. */
+    private var page: Page? = (start ?: mods.firstOrNull())?.pages?.firstOrNull()
     private var query = ""
     private var scroll = 0
     private var contentHeight = 0
