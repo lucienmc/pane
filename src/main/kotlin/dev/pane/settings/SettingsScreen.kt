@@ -3,6 +3,7 @@ package dev.pane.settings
 import dev.pane.Confirm
 import dev.pane.FlatButton
 import dev.pane.FlatField
+import dev.pane.Hits
 import dev.pane.PopupMenu
 import dev.pane.Theme
 import net.minecraft.client.Minecraft
@@ -22,7 +23,6 @@ class SettingsScreen(private val mods: List<Settings>, private val parent: Scree
     Screen(Component.literal(mods.singleOrNull()?.title ?: "Settings")) {
     constructor(settings: Settings, parent: Screen?) : this(listOf(settings), parent)
 
-    private class Hit(val x: Int, val y: Int, val w: Int, val h: Int, val drag: ((Double) -> Unit)? = null, val click: () -> Unit)
 
     /** At first, [start]'s first page, else the first mod's. */
     private var page: Page? = (start ?: mods.firstOrNull())?.pages?.firstOrNull()
@@ -30,8 +30,8 @@ class SettingsScreen(private val mods: List<Settings>, private val parent: Scree
     private var scroll = 0
     private var contentHeight = 0
 
-    private val hits = ArrayList<Hit>()
-    private var dragging: Hit? = null
+    private val hits = Hits()
+    private var dragging: Hits.Hit? = null
     private val confirm = Confirm()
 
     /** A text field per text row or line, made on first showing. */
@@ -109,7 +109,7 @@ class SettingsScreen(private val mods: List<Settings>, private val parent: Scree
                 }
                 g.drawString(font, Theme.fit(font, p.name, px + SIDE - 14 - tx), tx, y + 5, if (picked) Theme.TEXT else Theme.MUTED, false)
                 if (p.changed) g.fill(px + SIDE - 9, y + 8, px + SIDE - 7, y + 10, Theme.ACCENT)
-                hits += Hit(px + 4, y, SIDE - 8, PAGE_H) {
+                hits.add(px + 4, y, SIDE - 8, PAGE_H) {
                     page = p
                     scroll = 0
                     search.value = ""
@@ -137,7 +137,7 @@ class SettingsScreen(private val mods: List<Settings>, private val parent: Scree
                 val lw = font.width(label)
                 val over = mx in x + w - lw until x + w && my in py + 10 until py + 22
                 g.drawString(font, label, x + w - lw, py + 12, if (asking) Theme.ARENA else if (over) Theme.TEXT else Theme.FAINT, false)
-                hits += Hit(x + w - lw, py + 10, lw, 12) { if (confirm.ask(p)) resetPage(p) }
+                hits.add(x + w - lw, py + 10, lw, 12) { if (confirm.ask(p)) resetPage(p) }
             }
         }
 
@@ -170,9 +170,7 @@ class SettingsScreen(private val mods: List<Settings>, private val parent: Scree
         }
         contentHeight = y + scroll - viewTop
         // what is out of the view can't be clicked
-        val inView = hits.subList(first, hits.size).filter { it.y + it.h > viewTop && it.y < viewBottom }
-        while (hits.size > first) hits.removeAt(hits.size - 1)
-        hits += inView
+        hits.retainSince(first) { it.y + it.h > viewTop && it.y < viewBottom }
         g.disableScissor()
 
         val view = viewBottom - viewTop
@@ -216,7 +214,7 @@ class SettingsScreen(private val mods: List<Settings>, private val parent: Scree
         val over = mx in x - 6 until x + w + 4 && my in y until y + h && my in viewTop until viewBottom
         if (over) g.fill(x - 6, y, x + w + 4, y + h, Theme.HOVER)
         // a switch's whole row flips it; first, so the reset by it wins
-        if (row is Toggle) hits += Hit(x - 6, y, w + 10, h) { row.put(!row.get()) }
+        if (row is Toggle) hits.add(x - 6, y, w + 10, h) { row.put(!row.get()) }
         if (row.changed) g.fill(x - 6, y + 2, x - 4, y + h - 2, Theme.ACCENT)
         g.drawString(font, Theme.fit(font, row.label, if (wide) w else labelW), x, y + 7, Theme.TEXT, false)
         for ((i, line) in desc.withIndex()) g.drawString(font, line, x, y + 19 + i * 10, Theme.FAINT, false)
@@ -226,7 +224,7 @@ class SettingsScreen(private val mods: List<Settings>, private val parent: Scree
             val rx = if (wide) x + w - 10 else x + w - control - 14
             val overReset = mx in rx - 2 until rx + 10 && my in y + 4 until y + 18
             g.drawString(font, RESET, rx, y + 7, if (overReset) Theme.TEXT else Theme.FAINT, false)
-            hits += Hit(rx - 2, y + 4, 12, 14) {
+            hits.add(rx - 2, y + 4, 12, 14) {
                 row.reset()
                 syncFields()
             }
@@ -274,7 +272,7 @@ class SettingsScreen(private val mods: List<Settings>, private val parent: Scree
                 } else {
                     Theme.button(g, font, row.button, bx, cy - 8, control, 16, overB)
                 }
-                hits += Hit(bx, cy - 8, control, 16) { if (!row.confirm || confirm.ask(row)) row.run() }
+                hits.add(bx, cy - 8, control, 16) { if (!row.confirm || confirm.ask(row)) row.run() }
             }
             else -> {}
         }
@@ -323,7 +321,7 @@ class SettingsScreen(private val mods: List<Settings>, private val parent: Scree
                 val over = mx in ox until ox + ow && my in y until y + 14
                 g.fill(ox, y, ox + ow, y + 14, if (picked) Theme.ACCENT else if (over) Theme.RAISED_HOVER else Theme.RAISED)
                 g.drawString(font, name, ox + 5, y + 3, if (picked) Theme.TEXT else Theme.MUTED, false)
-                hits += Hit(ox, y, ow, 14) { choice.put(o) }
+                hits.add(ox, y, ow, 14) { choice.put(o) }
                 ox += ow + 1
             }
         } else {
@@ -331,7 +329,7 @@ class SettingsScreen(private val mods: List<Settings>, private val parent: Scree
             g.fill(x, y, x + w, y + 14, if (over) Theme.RAISED_HOVER else Theme.RAISED)
             g.drawString(font, Theme.fit(font, choice.name(choice.get()), w - 18), x + 5, y + 3, Theme.TEXT, false)
             g.drawString(font, "▾", x + w - 10, y + 3, Theme.FAINT, false)
-            hits += Hit(x, y, w, 14) {
+            hits.add(x, y, w, 14) {
                 val items = options.map { o -> PopupMenu.Item(choice.name(o), checked = if (o == choice.get()) true else null) { choice.put(o) } }
                 PopupMenu.open(null, items, x, y + 15)
             }
@@ -349,7 +347,7 @@ class SettingsScreen(private val mods: List<Settings>, private val parent: Scree
         g.fill(tx, cy - 1, tx + fill, cy + 2, Theme.ACCENT)
         g.fill(tx + fill - 2, cy - 5, tx + fill + 2, cy + 6, Theme.TEXT)
         val set: (Double) -> Unit = { mx -> row.put(row.snap(row.range.first + Math.round((mx - tx) / SLIDER_W * span).toInt())) }
-        hits += Hit(tx - 3, cy - 7, SLIDER_W + 6, 14, set) {}
+        hits.add(tx - 3, cy - 7, SLIDER_W + 6, 14, set) {}
     }
 
     private fun drawSwatches(g: GuiGraphics, row: Swatches, x: Int, cy: Int, mx: Int, my: Int) {
@@ -368,7 +366,7 @@ class SettingsScreen(private val mods: List<Settings>, private val parent: Scree
                 g.fill(sx, y, sx + SWATCH, y + SWATCH, color)
             }
             if (over) overName = if (name.isEmpty()) row.none else name
-            hits += Hit(sx, y, SWATCH, SWATCH) { row.put(name) }
+            hits.add(sx, y, SWATCH, SWATCH) { row.put(name) }
             sx += SWATCH + 2
         }
         // the one under the mouse, else the one picked
@@ -479,7 +477,7 @@ class SettingsScreen(private val mods: List<Settings>, private val parent: Scree
             row.enabled?.let { p ->
                 right -= SWITCH_W
                 drawSwitch(g, right, top + 4, p.get(e))
-                hits += Hit(right - 2, top, SWITCH_W + 4, CARD_HEAD) {
+                hits.add(right - 2, top, SWITCH_W + 4, CARD_HEAD) {
                     p.set(e, !p.get(e))
                     row.onChange()
                 }
@@ -494,14 +492,14 @@ class SettingsScreen(private val mods: List<Settings>, private val parent: Scree
                         val can = i + by in entries.indices
                         val overG = mx in right - 2 until right + 9 && my in top until top + CARD_HEAD
                         g.drawString(font, glyph, right, top + 6, if (!can) Theme.alpha(Theme.FAINT, 0x50) else if (overG) Theme.TEXT else Theme.FAINT, false)
-                        if (can) hits += Hit(right - 2, top + 2, 11, CARD_HEAD - 4) { row.move(e, by) }
+                        if (can) hits.add(right - 2, top + 2, 11, CARD_HEAD - 4) { row.move(e, by) }
                     }
                 }
                 right -= 4
             }
             val title = row.title(e).ifBlank { "(no name)" }
             g.drawString(font, Theme.fit(font, title, right - x - 16), x + 13, top + 6, Theme.TEXT, false)
-            hits += Hit(x - 2, top, right - x, CARD_HEAD) { if (!row.open.remove(e)) row.open += e }
+            hits.add(x - 2, top, right - x, CARD_HEAD) { if (!row.open.remove(e)) row.open += e }
             h += cardH + 3
         }
         h += drawAdd(g, row.noun, x, y + h, mx, my) { row.add() }
@@ -519,7 +517,7 @@ class SettingsScreen(private val mods: List<Settings>, private val parent: Scree
             val rx = x + w - 10
             val over = mx in rx - 2 until rx + 10 && my in y + 4 until y + 18
             g.drawString(font, RESET, rx, y + 7, if (over) Theme.TEXT else Theme.FAINT, false)
-            hits += Hit(rx - 2, y + 4, 12, 14) {
+            hits.add(rx - 2, y + 4, 12, 14) {
                 row.reset()
                 fields.keys.filterIsInstance<LineKey>().filter { it.lines === row }.forEach { k -> fields.remove(k)?.let { removeWidget(it) } }
                 syncFields()
@@ -534,7 +532,7 @@ class SettingsScreen(private val mods: List<Settings>, private val parent: Scree
         val over = mx in x - 2 until x + 9 && my in y - 3 until y + 11
         g.drawString(font, "✕", x, y, if (asking) Theme.ARENA else if (over) Theme.TEXT else Theme.FAINT, false)
         if (asking) g.drawString(font, "Again to remove", x - 6 - font.width("Again to remove"), y, Theme.ARENA, false)
-        hits += Hit(x - 2, y - 3, 11, 14) { if (confirm.ask(what)) remove() }
+        hits.add(x - 2, y - 3, 11, 14) { if (confirm.ask(what)) remove() }
     }
 
     private fun drawAdd(g: GuiGraphics, noun: String, x: Int, y: Int, mx: Int, my: Int, add: () -> Unit): Int {
@@ -542,7 +540,7 @@ class SettingsScreen(private val mods: List<Settings>, private val parent: Scree
         val lw = font.width(label)
         val over = mx in x until x + lw && my in y until y + 14
         g.drawString(font, label, x, y + 3, if (over) Theme.ACCENT_HOVER else Theme.ACCENT, false)
-        hits += Hit(x, y, lw, 14, null, add)
+        hits.add(x, y, lw, 14, click = add)
         return 16
     }
 
@@ -556,7 +554,7 @@ class SettingsScreen(private val mods: List<Settings>, private val parent: Scree
         if (super.mouseClicked(mx, my, button)) return true
         focused = null
         if (button != 0) return false
-        val hit = hits.lastOrNull { mx >= it.x && mx < it.x + it.w && my >= it.y && my < it.y + it.h } ?: return false
+        val hit = hits.at(mx, my) ?: return false
         if (hit.drag != null) {
             dragging = hit
             hit.drag.invoke(mx)

@@ -6,6 +6,18 @@ Kotlin (ktlint_official). Depends on nothing but Fabric.
 
 Brand and design system: https://claude.ai/artifact/6RqCf1CHdVzaHbAKCY2mgw
 
+## Components
+
+Use these rather than drawing a control by hand in a screen; a control two screens need belongs here.
+
+- `Theme`: colors, `panel`/`card` (flat, an owner's 2px stripe), `heading`, `box`, `button`, `fit`, `big`.
+- `Hits`: a hand-drawn screen's click regions for this frame (last added on top), and the controls that add their
+  own: `button`, `chip` (a toggle). Clear it each frame, `click` it from `mouseClicked`.
+- `FlatField`: a text field that draws its own box and focus line; `place` it each frame; `clearable` for a cross.
+- `FlatButton`, `IconButton`: as widgets, for screens built of widgets.
+- `PopupMenu`: the right-click menu, one open at a time; `Item(checked = ...)` toggles, `PopupMenu.sub` a menu to the side.
+- `Ask` (a dialog), `Confirm` (a second click for what can't be undone), `PixelIcon`, `Slots.face`.
+
 ## Settings kit (`dev.pane.settings`)
 
 Mods' settings screens, in place of Cloth Config: a mod describes its settings with the DSL (`settings(...) { page {
