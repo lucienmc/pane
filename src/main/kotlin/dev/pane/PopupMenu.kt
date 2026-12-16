@@ -152,7 +152,7 @@ object PopupMenu {
             g.drawString(font, item.label, x + 6 + ICON_W, iy + 2, color, false)
             val end = when {
                 item.children != null -> "›" to (if (over) Theme.TEXT else Theme.FAINT)
-                item.checked == true -> "✔" to (if (over) Theme.TEXT else Theme.MONEY)
+                item.checked == true -> "✔" to (if (over) Theme.TEXT else Theme.GREEN)
                 item.checked == false -> "✘" to (if (over) Theme.TEXT else Theme.FAINT)
                 else -> null
             }

@@ -45,34 +45,34 @@ object Theme {
     /** A bar's empty part. */
     const val TRACK = 0xFF2C2C33.toInt()
 
-    // ---- each mod's color, and each kind of stat's: a value, its icon and its bar in it
+    // ---- the hues: each mod's color, and each kind of stat's (a value, its icon and its bar in it), named by hue
 
     /** Skynet; levels, gold. */
-    const val SKYNET = 0xFFFFC857.toInt()
+    const val GOLD = 0xFFFFC857.toInt()
 
     /** The mob arena; danger, kills. */
-    const val ARENA = 0xFFFF6B6B.toInt()
+    const val RED = 0xFFFF6B6B.toInt()
 
     /** DMs; votes. */
-    const val DM = 0xFFC17BFF.toInt()
+    const val PURPLE = 0xFFC17BFF.toInt()
 
     /** Money; online, done. */
-    const val MONEY = 0xFF5EE38A.toInt()
+    const val GREEN = 0xFF5EE38A.toInt()
 
     /** Quests, SkyWars, information. */
-    const val INFO = 0xFF55D6FF.toInt()
+    const val CYAN = 0xFF55D6FF.toInt()
 
     /** Clocks and timers. */
-    const val TIME = 0xFFFFE066.toInt()
+    const val YELLOW = 0xFFFFE066.toInt()
 
     /** Tokens, warnings. */
-    const val WARN = 0xFFFF8A5C.toInt()
+    const val ORANGE = 0xFFFF8A5C.toInt()
 
     /** The skyblocknet-bot. */
-    const val BOT = 0xFF3DD6B8.toInt()
+    const val TEAL = 0xFF3DD6B8.toInt()
 
     /** Chest memory. */
-    const val CHEST = 0xFFFFBF33.toInt()
+    const val AMBER = 0xFFFFBF33.toInt()
 
     /** A flat panel, with a 2px stripe of [accent] on its left if given. */
     fun panel(g: GuiGraphics, x: Int, y: Int, w: Int, h: Int, accent: Int? = null) {

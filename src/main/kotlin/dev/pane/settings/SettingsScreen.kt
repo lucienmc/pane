@@ -135,7 +135,7 @@ class SettingsScreen(private val mods: List<Settings>, private val parent: Scree
                 val label = if (asking) "Click again to reset" else "Reset page"
                 val lw = font.width(label)
                 val over = mx in x + w - lw until x + w && my in py + 10 until py + 22
-                g.drawString(font, label, x + w - lw, py + 12, if (asking) Theme.ARENA else if (over) Theme.TEXT else Theme.FAINT, false)
+                g.drawString(font, label, x + w - lw, py + 12, if (asking) Theme.RED else if (over) Theme.TEXT else Theme.FAINT, false)
                 hits.add(x + w - lw, py + 10, lw, 12) { if (confirm.ask(p)) resetPage(p) }
             }
         }
@@ -240,12 +240,12 @@ class SettingsScreen(private val mods: List<Settings>, private val parent: Scree
                     field(g, row, x, fieldY, w, mx, my, delta, row.hint, row.maxLength, { row.get() }) { text ->
                         row.check(text).also { if (it == null) row.put(text) }
                     }
-                    errors[row]?.let { g.drawString(font, Theme.fit(font, it, w), x, fieldY + 19, Theme.ARENA, false) }
+                    errors[row]?.let { g.drawString(font, Theme.fit(font, it, w), x, fieldY + 19, Theme.RED, false) }
                 } else {
                     field(g, row, right - control, cy - 8, control, mx, my, delta, row.hint, row.maxLength, { row.get() }) { text ->
                         row.check(text).also { if (it == null) row.put(text) }
                     }
-                    errors[row]?.let { g.drawString(font, Theme.fit(font, it, w), x, y + 21 + desc.size * 10, Theme.ARENA, false) }
+                    errors[row]?.let { g.drawString(font, Theme.fit(font, it, w), x, y + 21 + desc.size * 10, Theme.RED, false) }
                 }
             }
             is Number -> {
@@ -258,7 +258,7 @@ class SettingsScreen(private val mods: List<Settings>, private val parent: Scree
                         null
                     }
                 }
-                errors[row]?.let { g.drawString(font, Theme.fit(font, it, w), x, y + 21 + desc.size * 10, Theme.ARENA, false) }
+                errors[row]?.let { g.drawString(font, Theme.fit(font, it, w), x, y + 21 + desc.size * 10, Theme.RED, false) }
             }
             is Swatches -> drawSwatches(g, row, right - control, cy, mx, my)
             is Action -> {
@@ -266,7 +266,7 @@ class SettingsScreen(private val mods: List<Settings>, private val parent: Scree
                 val overB = mx in bx until right && my in cy - 8 until cy + 8
                 val asking = row.confirm && confirm.asking(row)
                 if (asking) {
-                    g.fill(bx, cy - 8, right, cy + 8, Theme.ARENA)
+                    g.fill(bx, cy - 8, right, cy + 8, Theme.RED)
                     g.drawString(font, "Sure?", bx + (control - font.width("Sure?")) / 2, cy - 4, Theme.TEXT, false)
                 } else {
                     Theme.button(g, font, row.button, bx, cy - 8, control, 16, overB)
@@ -444,7 +444,7 @@ class SettingsScreen(private val mods: List<Settings>, private val parent: Scree
             }
             h += 18
             errors[key]?.let {
-                g.drawString(font, Theme.fit(font, it, w), x, y + h, Theme.ARENA, false)
+                g.drawString(font, Theme.fit(font, it, w), x, y + h, Theme.RED, false)
                 h += 10
             }
         }
@@ -529,8 +529,8 @@ class SettingsScreen(private val mods: List<Settings>, private val parent: Scree
     private fun drawRemove(g: GuiGraphics, what: Any, x: Int, y: Int, mx: Int, my: Int, remove: () -> Unit) {
         val asking = confirm.asking(what)
         val over = mx in x - 2 until x + 9 && my in y - 3 until y + 11
-        g.drawString(font, "✕", x, y, if (asking) Theme.ARENA else if (over) Theme.TEXT else Theme.FAINT, false)
-        if (asking) g.drawString(font, "Again to remove", x - 6 - font.width("Again to remove"), y, Theme.ARENA, false)
+        g.drawString(font, "✕", x, y, if (asking) Theme.RED else if (over) Theme.TEXT else Theme.FAINT, false)
+        if (asking) g.drawString(font, "Again to remove", x - 6 - font.width("Again to remove"), y, Theme.RED, false)
         hits.add(x - 2, y - 3, 11, 14) { if (confirm.ask(what)) remove() }
     }
 

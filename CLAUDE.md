@@ -25,8 +25,8 @@ cd ../skyblocknet-economy && ./gradlew build
 - **Nothing here knows a mod's features.** Pane draws; what a feature means stays in its mod. A control two screens
   need belongs here, so the mods draw none by hand.
 - `Theme` tokens are the only colors: surfaces (`PANEL`, `CARD`, `RAISED`, `FIELD`, `HOVER`, `TRACK`), text (`TEXT`,
-  `MUTED`, `FAINT`), `ACCENT` (Parley's), and one per mod or kind of stat (`SKYNET`, `ARENA`, `DM`, `BOT`, `MONEY`,
-  `INFO`, `TIME`, `WARN`, `CHEST`). Naming them by owner is on purpose: a mod's stripe is its own color.
+  `MUTED`, `FAINT`), `ACCENT` (Parley's), and hues named by color (`GOLD`, `RED`, `PURPLE`, `TEAL`, `GREEN`,
+  `CYAN`, `YELLOW`, `ORANGE`, `AMBER`), each one's KDoc saying which mod or kind of stat it is for.
 - `Theme.panel` is a panel on a screen; `Theme.card` the same look for something over the game (a HUD timer, a toast).
   Keep both names: callers say which they draw.
 - What only one mod draws stays in that mod, not here: the HUD timer cards and rings, `HudAnchor` and the trader's
