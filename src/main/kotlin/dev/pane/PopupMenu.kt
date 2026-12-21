@@ -47,6 +47,9 @@ object PopupMenu {
 
     private const val ITEM = 12
     private const val SEPARATOR = 5
+
+    /** A title's row, at the top inside the box. */
+    private const val TITLE = 13
     private const val ICON_W = 12
     private const val TICK_W = 12
 
@@ -70,19 +73,18 @@ object PopupMenu {
 
     private fun box(font: Font, m: Open): IntArray {
         val ticks = m.items.any { it.checked != null || it.children != null }
-        val w = 6 + ICON_W + m.items.maxOf { font.width(it.label) } + (if (ticks) TICK_W else 0) + 8
-        val h = m.items.sumOf { it.height } + 4
+        val titleW = m.title?.let { (font.width(it) * 0.75f).toInt() + 12 } ?: 0
+        val w = maxOf(titleW, 6 + ICON_W + m.items.maxOf { font.width(it.label) } + (if (ticks) TICK_W else 0) + 8).coerceAtMost(220)
+        val h = m.items.sumOf { it.height } + 4 + (if (m.title != null) TITLE else 0)
         val win = Minecraft.getInstance().window
         val x = minOf(m.x, win.guiScaledWidth - w - 2).coerceAtLeast(2)
-        // a title sits above the box
-        val top = if (m.title != null) 12 else 2
-        val y = minOf(m.y, win.guiScaledHeight - h - 2).coerceAtLeast(top)
+        val y = minOf(m.y, win.guiScaledHeight - h - 2).coerceAtLeast(2)
         return intArrayOf(x, y, w, h)
     }
 
     /** Each item's top, in [m]'s box at [y]. */
     private fun tops(m: Open, y: Int): List<Int> {
-        var iy = y + 2
+        var iy = y + 2 + (if (m.title != null) TITLE else 0)
         return m.items.map { item -> iy.also { iy += item.height } }
     }
 
@@ -125,31 +127,33 @@ object PopupMenu {
 
     private fun draw(g: GuiGraphics, font: Font, m: Open, mx: Int, my: Int) {
         val (x, y, w, h) = box(font, m)
+        g.fill(x - 1, y - 1, x + w + 1, y + h + 1, Theme.TRACK)
+        g.fill(x, y, x + w, y + h, Theme.CARD)
+        // what it is about, small, at its top, a line under it as between groups
         m.title?.let {
-            val t = Theme.fit(font, it, w)
-            g.fill(x - 1, y - 12, x + font.width(t) + 7, y - 1, 0xFF0E0F11.toInt())
-            g.drawString(font, t, x + 3, y - 10, Theme.MUTED, false)
+            val t = Theme.fit(font, it, ((w - 12) / 0.75f).toInt())
+            Theme.big(g, font, t, x + 6f, y + 4.5f, Theme.FAINT, 0.75f, false)
+            g.fill(x + 6, y + TITLE, x + w - 6, y + TITLE + 1, Theme.TRACK)
         }
-        g.fill(x - 1, y - 1, x + w + 1, y + h + 1, 0xFF0E0F11.toInt())
-        g.fill(x, y, x + w, y + h, 0xFF111214.toInt())
         for ((item, iy) in m.items.zip(tops(m, y))) {
             if (item.action == null) {
-                g.fill(x + 6, iy + 2, x + w - 6, iy + 3, 0xFF2C2D31.toInt())
+                g.fill(x + 6, iy + 2, x + w - 6, iy + 3, Theme.TRACK)
                 continue
             }
             // an item whose menu is open stays lit
             val over = (mx >= x && mx < x + w && my >= iy && my < iy + ITEM) || (item === subOf && sub != null)
-            if (over) g.fill(x + 2, iy, x + w - 2, iy + ITEM, if (item.danger) 0xFFDA373C.toInt() else Theme.ACCENT)
+            if (over) g.fill(x + 2, iy, x + w - 2, iy + ITEM, if (item.danger) Theme.DANGER else Theme.ACCENT)
             val color = when {
                 over -> Theme.TEXT
-                item.danger -> 0xFFF23F43.toInt()
-                else -> 0xFFDBDEE1.toInt()
+                item.danger -> Theme.RED
+                else -> Theme.TEXT
             }
             item.icon?.let { icon ->
-                val iconColor = if (over || item.danger) color else 0xFF949BA4.toInt()
+                val iconColor = if (over || item.danger) color else Theme.MUTED
                 g.drawString(font, icon, x + 5 + (ICON_W - 2 - font.width(icon)) / 2, iy + 2, iconColor, false)
             }
-            g.drawString(font, item.label, x + 6 + ICON_W, iy + 2, color, false)
+            val room = w - 6 - ICON_W - (if (item.checked != null || item.children != null) TICK_W else 0) - 6
+            g.drawString(font, Theme.fit(font, item.label, room), x + 6 + ICON_W, iy + 2, color, false)
             val end = when {
                 item.children != null -> "›" to (if (over) Theme.TEXT else Theme.FAINT)
                 item.checked == true -> "✔" to (if (over) Theme.TEXT else Theme.GREEN)

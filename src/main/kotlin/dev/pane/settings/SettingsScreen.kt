@@ -200,6 +200,13 @@ class SettingsScreen(private val mods: List<Settings>, private val parent: Scree
         else -> drawValueRow(g, row, x, y, w, mx, my, delta)
     }
 
+    /** A setting's tag: its word small, in its color, on a faint pill of it. */
+    private fun tag(g: GuiGraphics, text: String, color: Int, x: Int, y: Int) {
+        val w = (font.width(text) * TAG_SCALE).toInt() + 5
+        g.fill(x, y, x + w, y + 9, Theme.alpha(color, 0x30))
+        Theme.big(g, font, text, x + 2.5f, y + 1.75f, color, TAG_SCALE, false)
+    }
+
     /** A label, its description, its control on the right (a wide text's under them). */
     private fun drawValueRow(g: GuiGraphics, row: Setting, x: Int, y: Int, w: Int, mx: Int, my: Int, delta: Float): Int {
         val wide = row is Text && row.wide
@@ -216,7 +223,10 @@ class SettingsScreen(private val mods: List<Settings>, private val parent: Scree
         // a switch's whole row flips it; first, so the reset by it wins
         if (row is Toggle) hits.add(x - 6, y, w + 10, h) { row.put(!row.get()) }
         if (row.changed) g.fill(x - 6, y + 2, x - 4, y + h - 2, Theme.ACCENT)
-        g.drawString(font, Theme.fit(font, row.label, if (wide) w else labelW), x, y + 7, Theme.TEXT, false)
+        val tagW = row.tag?.let { (font.width(it) * TAG_SCALE).toInt() + 6 } ?: 0
+        val label = Theme.fit(font, row.label, (if (wide) w else labelW) - tagW)
+        g.drawString(font, label, x, y + 7, Theme.TEXT, false)
+        row.tag?.let { tag(g, it, row.tagColor, x + font.width(label) + 5, y + 6) }
         for ((i, line) in desc.withIndex()) g.drawString(font, line, x, y + 19 + i * 10, Theme.FAINT, false)
 
         // the reset, by the control
@@ -622,5 +632,6 @@ class SettingsScreen(private val mods: List<Settings>, private val parent: Scree
         const val SWATCH = 12
         const val CARD_HEAD = 18
         const val RESET = "↺"
+        const val TAG_SCALE = 0.75f
     }
 }

@@ -45,6 +45,9 @@ object Theme {
     /** A bar's empty part. */
     const val TRACK = 0xFF2C2C33.toInt()
 
+    /** Under the mouse on what deletes or can't be undone: a menu item's, a button's. */
+    const val DANGER = 0xFFDA373C.toInt()
+
     // ---- the hues: each mod's color, and each kind of stat's (a value, its icon and its bar in it), named by hue
 
     /** Skynet; levels, gold. */

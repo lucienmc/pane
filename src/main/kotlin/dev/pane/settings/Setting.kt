@@ -19,6 +19,12 @@ sealed class Setting(val label: String) {
     /** Hidden while false: options of a feature that is off, say. */
     var shownIf: () -> Boolean = { true }
 
+    /** A short word in a pill after the label, as "Sends" on what sends something; search finds it too. */
+    var tag: String? = null
+
+    /** The tag's color. */
+    var tagColor: Int = dev.pane.Theme.YELLOW
+
     /** Whether it differs from its default; never for a row with none. */
     open val changed: Boolean get() = false
 
@@ -33,6 +39,7 @@ sealed class Setting(val label: String) {
         if (q.isEmpty()) return true
         return label.contains(q, ignoreCase = true) ||
             description?.contains(q, ignoreCase = true) == true ||
+            tag?.contains(q, ignoreCase = true) == true ||
             keywords.any { it.contains(q, ignoreCase = true) }
     }
 }
