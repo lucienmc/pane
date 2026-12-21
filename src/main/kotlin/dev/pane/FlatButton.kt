@@ -26,6 +26,18 @@ open class FlatButton(x: Int, y: Int, w: Int, h: Int, label: Component, private 
     var primary = false
     var picked = false
 
+    //? if <1.20 {
+    /*private var tip: Component? = null
+
+    /** Text shown while the mouse is on the button. */
+    fun tooltip(text: Component) {
+        tip = text
+    }
+    *///?} else {
+    /** Text shown while the mouse is on the button. */
+    fun tooltip(text: Component) = setTooltip(net.minecraft.client.gui.components.Tooltip.create(text))
+    //?}
+
     private fun draw(g: GuiGraphics) {
         val hover = active && (isHovered || isFocused)
         val bg = when {
@@ -50,7 +62,12 @@ open class FlatButton(x: Int, y: Int, w: Int, h: Int, label: Component, private 
     }
 
     //? if <1.20 {
-    /*override fun renderButton(pose: PoseStack, mx: Int, my: Int, delta: Float) = draw(GuiGraphics(pose))
+    /*override fun renderButton(pose: PoseStack, mx: Int, my: Int, delta: Float) {
+        val g = GuiGraphics(pose)
+        draw(g)
+        // no tooltips on widgets before 1.19.3: drawn here, under what is drawn after the button
+        tip?.let { if (isHovered) g.renderTooltip(Minecraft.getInstance().font, it, mx, my) }
+    }
     *///?} else if <1.21.9 {
     override fun renderWidget(g: GuiGraphics, mx: Int, my: Int, delta: Float) = draw(g)
     //?} else if <26 {

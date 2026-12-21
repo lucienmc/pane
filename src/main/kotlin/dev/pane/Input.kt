@@ -1,5 +1,6 @@
 package dev.pane
 
+import net.minecraft.client.KeyMapping
 import net.minecraft.client.Minecraft
 import net.minecraft.client.gui.screens.Screen
 
@@ -49,5 +50,12 @@ object Input {
 
     /** Opens [screen], or closes the one open for null. */
     fun open(screen: Screen?) = mc.setScreen(screen)
+    //?}
+
+    /** Whether [key] (a key code and scancode, as screens get them) is the one [mapping] is bound to. */
+    //? if >=1.21.9 {
+    /*fun matches(mapping: KeyMapping, key: Int, scan: Int): Boolean = mapping.matches(dev.pane.compat.Events.key(key, scan, 0))
+    *///?} else {
+    fun matches(mapping: KeyMapping, key: Int, scan: Int): Boolean = mapping.matches(key, scan)
     //?}
 }

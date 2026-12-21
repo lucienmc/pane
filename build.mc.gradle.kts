@@ -3,6 +3,7 @@
 plugins {
     id("dev.kikugie.loom-back-compat")
     id("org.jetbrains.kotlin.jvm")
+    `maven-publish`
 }
 
 version = "${sc.properties["mod.version"]}+${sc.current.version}"
@@ -46,3 +47,14 @@ kotlin {
 }
 
 tasks.test { useJUnitPlatform() }
+
+// dev.pane:pane:<version>+<game version> in the local Maven repository: what Parley's versions build against
+// (cd ../pane && ./gradlew publishToMavenLocal)
+publishing {
+    publications {
+        create<MavenPublication>("mod") {
+            artifactId = "pane"
+            from(components["java"])
+        }
+    }
+}

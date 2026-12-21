@@ -24,12 +24,14 @@ cd ../skyblocknet-economy && ./gradlew build
   `compat/GuiGraphics` is 1.20.1's `GuiGraphics` on 1.19.2's `PoseStack`, on 1.21.11's and on 26's
   `GuiGraphicsExtractor` (Stonecutter points the import there, `stonecutter.gradle.kts`); `PaneScreen` is a `Screen`
   with 1.20.1's `render` and numeric mouse and key methods; `TextBox` the same for `FlatField` and `FlatArea`;
-  `Input` the modifier keys, the held mouse button and the open screen; `Ids.vanilla` a game resource id. A screen
+  `Input` the modifier keys, the held mouse button, the open screen and key bindings (`matches`); `Boxes` the
+  game's own `EditBox` (`focus`, `press`, `type`); `FlatButton.tooltip`; `Ids.vanilla` a game resource id. A screen
   extends `PaneScreen`, never `Screen`. Version blocks stay in these and in the few places that need the game's own
   types; new code uses them rather than adding blocks.
-- Parley and skyblocknet-economy take this folder in as their `:pane` project with `build.gradle`: the 1.20.1
-  build of `src/` as it is. So `build.gradle` names its plugins without versions (they are in the build that takes
-  it in), and nothing in it knows Stonecutter.
+- skyblocknet-economy takes this folder in as its `:pane` project with `build.gradle`: the 1.20.1 build of `src/`
+  as it is. So `build.gradle` names its plugins without versions (they are in the build that takes it in), and
+  nothing in it knows Stonecutter. Parley's own multi-version build uses each version's jar from `mavenLocal()`:
+  `./gradlew publishToMavenLocal` here after a change (and see Parley's CLAUDE.md for Loom's cached copy).
 - To see a change in the game, build and install from `../skyblocknet-economy` (`dev/reload.sh`); a new class or
   field needs the game restarted, hot swap only changes method bodies.
 - Commit Pane before a user of what is new in it: Parley and the economy build against the checkout beside them.

@@ -78,6 +78,10 @@ abstract class PaneScreen(title: Component) : Screen(title) {
 
     open fun keyPressed(key: Int, scan: Int, mods: Int): Boolean = super.keyPressed(Events.key(key, scan, mods))
 
+    override fun keyReleased(event: KeyEvent): Boolean = keyReleased(event.key(), Events.scancode(event), event.modifiers())
+
+    open fun keyReleased(key: Int, scan: Int, mods: Int): Boolean = super.keyReleased(Events.key(key, scan, mods))
+
     override fun charTyped(event: CharacterEvent): Boolean {
         var used = false
         for (c in Character.toChars(event.codepoint())) used = charTyped(c, Events.mods(event)) || used
