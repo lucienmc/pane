@@ -71,7 +71,7 @@ Each is used the same way: a hand-drawn screen draws them each frame, at the pla
 - `Icon`: a 16px icon (`Icon.of(item)`), as toasts and HUD cards take one.
 - `PopupMenu`: the right-click menu, one open at a time, drawn and clicked in screen coordinates; a title (what it is
   about) small at its top inside it, `Item(checked = ...)` toggles, `danger` items in red, `PopupMenu.sub` a menu to
-  the side, `separator()`. At most 220 wide: longer labels are cut.
+  the side, `separator()`, `gameLook` for the game's tooltip frame (`Theme.tooltip`) in place of Pane's. At most 220 wide: longer labels are cut.
 - `Ask` (the game's yes/no screen, then back), `Confirm` (a second click within a few seconds).
 - `PixelIcon`: 9×9 one-color icons drawn at whole scales; a game item stands for anything that is an item.
 - `Slots`: vanilla-textured inventory slots, `face(name)` for a player's face (skin from the server, else `Faces`).

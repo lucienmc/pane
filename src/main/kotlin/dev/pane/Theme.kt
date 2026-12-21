@@ -48,6 +48,13 @@ object Theme {
     /** Under the mouse on what deletes or can't be undone: a menu item's, a button's. */
     const val DANGER = 0xFFDA373C.toInt()
 
+    /** The game's own tooltip: its background, opaque so text under it doesn't show through, and its edge. */
+    const val TOOLTIP = 0xFF100010.toInt()
+    const val TOOLTIP_EDGE = 0xFF2D0A63.toInt()
+
+    /** Text the game lights up under the mouse. */
+    const val LIT = 0xFFFFFFA0.toInt()
+
     // ---- the hues: each mod's color, and each kind of stat's (a value, its icon and its bar in it), named by hue
 
     /** Skynet; levels, gold. */
@@ -103,6 +110,13 @@ object Theme {
 
     /** A card over the game (a HUD timer, a toast): a flat panel, with its owner's stripe if given. */
     fun card(g: GuiGraphics, x: Int, y: Int, w: Int, h: Int, accent: Int? = null) = panel(g, x, y, w, h, accent)
+
+    /** A box as the game's tooltips are, its edge just outside [x], [y], [w], [h]. */
+    fun tooltip(g: GuiGraphics, x: Int, y: Int, w: Int, h: Int) {
+        g.fill(x - 1, y - 2, x + w + 1, y + h + 2, TOOLTIP)
+        g.fill(x - 2, y - 1, x + w + 2, y + h + 1, TOOLTIP)
+        g.renderOutline(x - 1, y - 1, w + 2, h + 2, TOOLTIP_EDGE)
+    }
 
     fun alpha(color: Int, alpha: Int): Int = (alpha shl 24) or (color and 0xFFFFFF)
 

@@ -39,6 +39,9 @@ object PopupMenu {
 
     private class Open(val title: String?, val items: List<Item>, val x: Int, val y: Int, val after: () -> Unit)
 
+    /** Whether menus look as the game's tooltips now, not as Pane's panels: a mod drawing in the game's own look says so. */
+    var gameLook: () -> Boolean = { false }
+
     private var open: Open? = null
 
     /** The open item's own menu, and the item it is of. */
@@ -127,8 +130,13 @@ object PopupMenu {
 
     private fun draw(g: GuiGraphics, font: Font, m: Open, mx: Int, my: Int) {
         val (x, y, w, h) = box(font, m)
-        g.fill(x - 1, y - 1, x + w + 1, y + h + 1, Theme.TRACK)
-        g.fill(x, y, x + w, y + h, Theme.CARD)
+        val game = gameLook()
+        if (game) {
+            Theme.tooltip(g, x, y, w, h)
+        } else {
+            g.fill(x - 1, y - 1, x + w + 1, y + h + 1, Theme.TRACK)
+            g.fill(x, y, x + w, y + h, Theme.CARD)
+        }
         // what it is about, small, at its top, a line under it as between groups
         m.title?.let {
             val t = Theme.fit(font, it, ((w - 12) / 0.75f).toInt())
@@ -142,9 +150,9 @@ object PopupMenu {
             }
             // an item whose menu is open stays lit
             val over = (mx >= x && mx < x + w && my >= iy && my < iy + ITEM) || (item === subOf && sub != null)
-            if (over) g.fill(x + 2, iy, x + w - 2, iy + ITEM, if (item.danger) Theme.DANGER else Theme.ACCENT)
+            if (over) g.fill(x + 2, iy, x + w - 2, iy + ITEM, if (item.danger) Theme.DANGER else if (game) Theme.HOVER else Theme.ACCENT)
             val color = when {
-                over -> Theme.TEXT
+                over -> if (game && !item.danger) Theme.LIT else Theme.TEXT
                 item.danger -> Theme.RED
                 else -> Theme.TEXT
             }
