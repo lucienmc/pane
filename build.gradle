@@ -1,3 +1,5 @@
+// Pane for the version checked in (1.20.1), as other builds take it in. Built alone, Pane is built for every
+// version from build.mc.gradle.kts (Stonecutter, settings.gradle.kts).
 plugins {
     id 'fabric-loom'
     id 'org.jetbrains.kotlin.jvm'
@@ -20,8 +22,9 @@ dependencies {
 }
 
 processResources {
-    inputs.property 'version', project.version
-    filesMatching('fabric.mod.json') { expand 'version': project.version }
+    def props = [version: project.version, minecraft: '~1.20.1', java: '>=17']
+    inputs.properties props
+    filesMatching('fabric.mod.json') { expand props }
 }
 
 java {

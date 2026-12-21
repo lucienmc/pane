@@ -4,14 +4,15 @@ import dev.pane.Confirm
 import dev.pane.FlatButton
 import dev.pane.FlatField
 import dev.pane.Hits
+import dev.pane.Input
+import dev.pane.PaneScreen
 import dev.pane.PopupMenu
 import dev.pane.Theme
-import net.minecraft.client.Minecraft
 import net.minecraft.client.gui.GuiGraphics
 import net.minecraft.client.gui.screens.Screen
 import net.minecraft.network.chat.Component
 import net.minecraft.network.chat.Style
-import org.lwjgl.glfw.GLFW
+import com.mojang.blaze3d.platform.InputConstants
 import java.util.IdentityHashMap
 
 /**
@@ -20,7 +21,7 @@ import java.util.IdentityHashMap
  * apply at once; each mod saves on closing.
  */
 class SettingsScreen(private val mods: List<Settings>, private val parent: Screen?, start: Settings? = null) :
-    Screen(Component.literal(mods.singleOrNull()?.title ?: "Settings")) {
+    PaneScreen(Component.literal(mods.singleOrNull()?.title ?: "Settings")) {
     constructor(settings: Settings, parent: Screen?) : this(listOf(settings), parent)
 
     /** At first, [start]'s first page, else the first mod's. */
@@ -78,7 +79,7 @@ class SettingsScreen(private val mods: List<Settings>, private val parent: Scree
         Theme.panel(g, px, py, pw, ph, mods.singleOrNull()?.color)
         drawSidebar(g, mx, my)
         drawContent(g, mx, my, delta)
-        for ((key, f) in fields) if (key !in shown) f.visible = false
+        for ((key, f) in fields) if (key !in shown) f.shown = false
         super.render(g, mx, my, delta)
         PopupMenu.render(g, font, mx, my)
     }
@@ -404,9 +405,9 @@ class SettingsScreen(private val mods: List<Settings>, private val parent: Scree
         }
         f.place(x, y, w, 16)
         // only one wholly in view takes clicks
-        f.visible = y >= viewTop && y + 16 <= viewBottom
+        f.shown = y >= viewTop && y + 16 <= viewBottom
         shown += key
-        if (f.visible) f.render(g, mx, my, delta)
+        if (f.shown) f.render(g, mx, my, delta)
     }
 
     /** The fields again from their values: after a reset. */
@@ -544,7 +545,11 @@ class SettingsScreen(private val mods: List<Settings>, private val parent: Scree
     }
 
     private fun wrap(text: String, width: Int): List<String> =
+        //? if >=26 {
+        /*font.splitter.splitLines(text, maxOf(20, width), Style.EMPTY).map { it.getString(Int.MAX_VALUE) }
+        *///?} else {
         font.splitter.splitLines(text, maxOf(20, width), Style.EMPTY).map { it.string }
+        //?}
 
     // ---- input
 
@@ -584,7 +589,7 @@ class SettingsScreen(private val mods: List<Settings>, private val parent: Scree
     }
 
     override fun keyPressed(key: Int, scan: Int, mods: Int): Boolean {
-        if (key == GLFW.GLFW_KEY_F && hasControlDown()) {
+        if (key == InputConstants.KEY_F && Input.ctrl()) {
             focused = search
             return true
         }
@@ -603,7 +608,7 @@ class SettingsScreen(private val mods: List<Settings>, private val parent: Scree
     override fun onClose() {
         PopupMenu.close()
         for (m in mods) m.onSave()
-        Minecraft.getInstance().setScreen(parent)
+        Input.open(parent)
     }
 
     override fun isPauseScreen(): Boolean = false

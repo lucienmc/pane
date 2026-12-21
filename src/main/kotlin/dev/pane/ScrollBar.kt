@@ -1,8 +1,6 @@
 package dev.pane
 
-import net.minecraft.client.Minecraft
 import net.minecraft.client.gui.GuiGraphics
-import org.lwjgl.glfw.GLFW
 
 /**
  * A column's scroll: how far down it is ([scroll], in pixels), and the thin bar on its right edge that shows it,
@@ -56,8 +54,7 @@ class ScrollBar {
     /** The bar along the column's right edge [x1]; while the button is held on it, the thumb follows the mouse. */
     fun render(g: GuiGraphics, x1: Int, mx: Int, my: Int) {
         if (dragging) {
-            val window = Minecraft.getInstance().window.window
-            if (GLFW.glfwGetMouseButton(window, GLFW.GLFW_MOUSE_BUTTON_LEFT) == GLFW.GLFW_PRESS) follow(my.toDouble()) else dragging = false
+            if (Input.leftHeld()) follow(my.toDouble()) else dragging = false
         }
         val (at, h) = thumb() ?: return
         val over = dragging || mx in x1 - HIT until x1 && my in top until bottom

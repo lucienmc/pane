@@ -1,6 +1,5 @@
 package dev.pane
 
-import net.minecraft.client.Minecraft
 import net.minecraft.client.gui.screens.ConfirmScreen
 import net.minecraft.network.chat.CommonComponents
 import net.minecraft.network.chat.Component
@@ -9,12 +8,11 @@ import net.minecraft.network.chat.Component
 object Ask {
     /** Asks; on yes, back where it was asked from, then [action]; on no, only back. */
     fun confirm(title: String, message: String, yes: String, action: () -> Unit) {
-        val mc = Minecraft.getInstance()
-        val back = mc.screen
-        mc.setScreen(
+        val back = Input.screen()
+        Input.open(
             ConfirmScreen(
                 { ok ->
-                    mc.setScreen(back)
+                    Input.open(back)
                     if (ok) action()
                 },
                 Component.literal(title),

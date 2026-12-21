@@ -5,18 +5,29 @@ import net.minecraft.client.gui.GuiGraphics
 import net.minecraft.client.gui.components.Button
 import net.minecraft.network.chat.Component
 import net.minecraft.world.item.ItemStack
+//? if <1.20 {
+/*import com.mojang.blaze3d.vertex.PoseStack
+*///?}
+//? if >=26 {
+/*import net.minecraft.client.gui.GuiGraphicsExtractor
+*///?}
 
 /**
  * A flat button, Pane's: [Theme.RAISED], lighter under the mouse, the accent when [primary]. An item before its
  * label if given. [picked] marks the tab or choice in use with an accent line under it; inactive, it fades.
  */
+//? if <1.20 {
+/*open class FlatButton(x: Int, y: Int, w: Int, h: Int, label: Component, private val icon: ItemStack? = null, onPress: OnPress) :
+    Button(x, y, w, h, label, onPress) {
+*///?} else {
 open class FlatButton(x: Int, y: Int, w: Int, h: Int, label: Component, private val icon: ItemStack? = null, onPress: OnPress) :
     Button(x, y, w, h, label, onPress, DEFAULT_NARRATION) {
+//?}
     var primary = false
     var picked = false
 
-    override fun renderWidget(g: GuiGraphics, mx: Int, my: Int, delta: Float) {
-        val hover = active && isHoveredOrFocused
+    private fun draw(g: GuiGraphics) {
+        val hover = active && (isHovered || isFocused)
         val bg = when {
             !active -> Theme.alpha(Theme.RAISED, 0x90)
             primary && hover -> Theme.ACCENT_HOVER
@@ -37,4 +48,14 @@ open class FlatButton(x: Int, y: Int, w: Int, h: Int, label: Component, private 
             g.drawString(font, text, x + (width - font.width(text) + 1) / 2, ty, color, false)
         }
     }
+
+    //? if <1.20 {
+    /*override fun renderButton(pose: PoseStack, mx: Int, my: Int, delta: Float) = draw(GuiGraphics(pose))
+    *///?} else if <1.21.9 {
+    override fun renderWidget(g: GuiGraphics, mx: Int, my: Int, delta: Float) = draw(g)
+    //?} else if <26 {
+    /*override fun renderContents(g: net.minecraft.client.gui.GuiGraphics, mx: Int, my: Int, delta: Float) = draw(GuiGraphics(g))
+    *///?} else {
+    /*override fun extractContents(g: GuiGraphicsExtractor) = draw(GuiGraphics(g))
+    *///?}
 }

@@ -2,20 +2,34 @@
 
 The shared look of Parley (`../parley`) and the Skynet mods (`../skyblocknet-economy`): `Theme` tokens, flat
 panels, hand-drawn controls, popup menus, dialogs, pixel icons, players' faces, and a settings kit that replaces
-Cloth Config. Client library mod: Fabric, Minecraft 1.20.1, Mojang mappings, Kotlin. Depends on nothing but Fabric.
+Cloth Config. Client library mod: Fabric, Minecraft 1.19.2, 1.20.1, 1.21.1, 1.21.11 and 26.4.1 from one source tree (Stonecutter),
+Mojang names, Kotlin. Depends on nothing but Fabric.
 
 Brand and design system: https://claude.ai/artifact/6RqCf1CHdVzaHbAKCY2mgw
 
 ## Build
 
 ```sh
-./gradlew build                                   # Pane alone, with the settings kit's tests
+./gradlew build                                   # Pane alone, every game version, with the settings kit's tests
+./gradlew :26.4.1:build                           # one version: versions/26.4.1/build/libs/
 cd ../parley && ./gradlew build                   # then both users: a change here is a change for them
 cd ../skyblocknet-economy && ./gradlew build
 ```
 
-- Parley and skyblocknet-economy take this folder in as their `:pane` project and bundle it jar-in-jar. So
-  `build.gradle` names its plugins without versions (they are in `settings.gradle`, used only when Pane is the root).
+- **Versions.** `stonecutter.properties.toml` lists them (Fabric API, the range the jar says it runs on);
+  `build.mc.gradle.kts` builds each into `versions/<version>/`. `src/` is written for 1.20.1 (the `vcsVersion`, and
+  `stonecutter active` in `stonecutter.gradle.kts`): keep it there when committing. Code another version needs sits
+  in comment blocks, `//? if >=1.21.9 {` ... `/*...*///?} else {` ... `//?}`, its inactive side commented out.
+- **The same API everywhere.** Pane's and its users' code is written against 1.20.1. Where the game differs:
+  `compat/GuiGraphics` is 1.20.1's `GuiGraphics` on 1.19.2's `PoseStack`, on 1.21.11's and on 26's
+  `GuiGraphicsExtractor` (Stonecutter points the import there, `stonecutter.gradle.kts`); `PaneScreen` is a `Screen`
+  with 1.20.1's `render` and numeric mouse and key methods; `TextBox` the same for `FlatField` and `FlatArea`;
+  `Input` the modifier keys, the held mouse button and the open screen; `Ids.vanilla` a game resource id. A screen
+  extends `PaneScreen`, never `Screen`. Version blocks stay in these and in the few places that need the game's own
+  types; new code uses them rather than adding blocks.
+- Parley and skyblocknet-economy take this folder in as their `:pane` project with `build.gradle`: the 1.20.1
+  build of `src/` as it is. So `build.gradle` names its plugins without versions (they are in the build that takes
+  it in), and nothing in it knows Stonecutter.
 - To see a change in the game, build and install from `../skyblocknet-economy` (`dev/reload.sh`); a new class or
   field needs the game restarted, hot swap only changes method bodies.
 - Commit Pane before a user of what is new in it: Parley and the economy build against the checkout beside them.
