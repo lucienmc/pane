@@ -96,31 +96,42 @@ class FlatField(font: Font, x: Int, y: Int, w: Int, h: Int, private val hint: St
         g.pose().popPose()
     }
 
+    // as a TextBox: the game's own, by names of Pane's
+    override fun over(x: Double, y: Double): Boolean = isMouseOver(x, y)
+
+    override fun click(x: Double, y: Double, button: Int): Boolean = mouseClicked(x, y, button)
+
+    override fun key(key: Int, scan: Int, mods: Int): Boolean = keyPressed(key, scan, mods)
+
+    override fun char(c: Char, mods: Int): Boolean = charTyped(c, mods)
+
+    override fun draw(g: GuiGraphics, mx: Int, my: Int, delta: Float) = render(g, mx, my, delta)
+
     //? if <1.20 {
     /*override fun renderButton(pose: PoseStack, mx: Int, my: Int, delta: Float) = draw(GuiGraphics(pose), mx, my) { super.renderButton(pose, mx, my, delta) }
 
-    override fun render(g: GuiGraphics, mx: Int, my: Int, delta: Float) = render(g.raw, mx, my, delta)
+    fun render(g: GuiGraphics, mx: Int, my: Int, delta: Float) = render(g.raw, mx, my, delta)
     *///?} else if <1.21.9 {
     override fun renderWidget(g: GuiGraphics, mx: Int, my: Int, delta: Float) = draw(g, mx, my) { super.renderWidget(g, mx, my, delta) }
     //?} else if <26 {
     /*override fun renderWidget(g: net.minecraft.client.gui.GuiGraphics, mx: Int, my: Int, delta: Float) =
         draw(GuiGraphics(g), mx, my) { super.renderWidget(g, mx, my, delta) }
 
-    override fun render(g: GuiGraphics, mx: Int, my: Int, delta: Float) = render(g.raw, mx, my, delta)
+    fun render(g: GuiGraphics, mx: Int, my: Int, delta: Float) = render(g.raw, mx, my, delta)
     *///?} else {
     /*override fun extractWidgetRenderState(g: GuiGraphicsExtractor) = draw(GuiGraphics(g), g.mouseX(), g.mouseY()) { super.extractWidgetRenderState(g) }
 
-    override fun render(g: GuiGraphics, mx: Int, my: Int, delta: Float) = extractRenderState(g.raw)
+    fun render(g: GuiGraphics, mx: Int, my: Int, delta: Float) = extractRenderState(g.raw)
     *///?}
 
     //? if >=1.21.9 {
     /*override fun mouseClicked(event: MouseButtonEvent, doubled: Boolean): Boolean = cross(event.x(), event.y()) || super.mouseClicked(event, doubled)
 
-    override fun mouseClicked(x: Double, y: Double, button: Int): Boolean = mouseClicked(Events.click(x, y, button), false)
+    fun mouseClicked(x: Double, y: Double, button: Int): Boolean = mouseClicked(Events.click(x, y, button), false)
 
-    override fun keyPressed(key: Int, scan: Int, mods: Int): Boolean = keyPressed(Events.key(key, scan, mods))
+    fun keyPressed(key: Int, scan: Int, mods: Int): Boolean = keyPressed(Events.key(key, scan, mods))
 
-    override fun charTyped(c: Char, mods: Int): Boolean = charTyped(Events.char(c, mods))
+    fun charTyped(c: Char, mods: Int): Boolean = charTyped(Events.char(c, mods))
     *///?} else {
     override fun mouseClicked(x: Double, y: Double, button: Int): Boolean = cross(x, y) || super.mouseClicked(x, y, button)
     //?}

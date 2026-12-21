@@ -112,7 +112,7 @@ class FlatArea(private val font: Font, x: Int, y: Int, w: Int, hint: String, var
         box.fitTo(lines * font.lineHeight + 2 * PAD)
     }
 
-    override fun render(g: GuiGraphics, mx: Int, my: Int, delta: Float) {
+    override fun draw(g: GuiGraphics, mx: Int, my: Int, delta: Float) {
         fit()
         val x = box.x
         val y = box.y
@@ -136,22 +136,22 @@ class FlatArea(private val font: Font, x: Int, y: Int, w: Int, hint: String, var
         g.fill(x + w - 2, top, x + w - 1, top + thumb, Theme.FAINT)
     }
 
-    override fun isMouseOver(x: Double, y: Double): Boolean = box.isMouseOver(x, y)
+    override fun over(x: Double, y: Double): Boolean = box.isMouseOver(x, y)
 
     override fun focus(on: Boolean) = box.focusTo(on)
 
     //? if >=1.21.9 {
-    /*override fun mouseClicked(x: Double, y: Double, button: Int): Boolean = box.mouseClicked(Events.click(x, y, button), false)
+    /*override fun click(x: Double, y: Double, button: Int): Boolean = box.mouseClicked(Events.click(x, y, button), false)
 
-    override fun keyPressed(key: Int, scan: Int, mods: Int): Boolean = box.keyPressed(Events.key(key, scan, mods))
+    override fun key(key: Int, scan: Int, mods: Int): Boolean = box.keyPressed(Events.key(key, scan, mods))
 
-    override fun charTyped(c: Char, mods: Int): Boolean = box.charTyped(Events.char(c, mods))
+    override fun char(c: Char, mods: Int): Boolean = box.charTyped(Events.char(c, mods))
     *///?} else {
-    override fun mouseClicked(x: Double, y: Double, button: Int): Boolean = box.mouseClicked(x, y, button)
+    override fun click(x: Double, y: Double, button: Int): Boolean = box.mouseClicked(x, y, button)
 
-    override fun keyPressed(key: Int, scan: Int, mods: Int): Boolean = box.keyPressed(key, scan, mods)
+    override fun key(key: Int, scan: Int, mods: Int): Boolean = box.keyPressed(key, scan, mods)
 
-    override fun charTyped(c: Char, mods: Int): Boolean = box.charTyped(c, mods)
+    override fun char(c: Char, mods: Int): Boolean = box.charTyped(c, mods)
     //?}
 
     // the wheel on it: its text scrolls
