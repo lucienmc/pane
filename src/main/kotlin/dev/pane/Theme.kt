@@ -48,7 +48,7 @@ object Theme {
     // ---- each mod's color, and each kind of stat's: a value, its icon and its bar in it
 
     /** Skynet; levels, gold. */
-    const val SKYNET = 0xFFFFC857.toInt()
+    const val GOLD = 0xFFFFC857.toInt()
 
     /** The mob arena; danger, kills. */
     const val ARENA = 0xFFFF6B6B.toInt()
