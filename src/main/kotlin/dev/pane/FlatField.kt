@@ -80,8 +80,7 @@ class FlatField(font: Font, x: Int, y: Int, w: Int, h: Int, private val hint: St
     private fun draw(g: GuiGraphics, mx: Int, my: Int, text: () -> Unit) {
         if (!visible) return
         val right = x + width + end() + PAD
-        g.fill(x - PAD, y, right, y + height, Theme.FIELD)
-        if (isFocused) g.fill(x - PAD, y + height - 1, right, y + height, Theme.ACCENT)
+        Theme.field(g, x - PAD, y, right - x + PAD, height, isFocused)
         val font = Minecraft.getInstance().font
         if (clearable && value.isNotEmpty()) {
             val over = onCross(mx.toDouble(), my.toDouble())

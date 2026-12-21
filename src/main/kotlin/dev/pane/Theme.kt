@@ -52,6 +52,15 @@ object Theme {
     const val TOOLTIP = 0xFF100010.toInt()
     const val TOOLTIP_EDGE = 0xFF2D0A63.toInt()
 
+    /** The game's own button: its face, lighter under the mouse, its lit and shaded edges. */
+    const val BUTTON = 0xFF6B6B6B.toInt()
+    const val BUTTON_HOVER = 0xFF7C84A8.toInt()
+    const val BUTTON_LIGHT = 0xFFA8A8A8.toInt()
+    const val BUTTON_SHADE = 0xFF4A4A4A.toInt()
+
+    /** The edge of the game's text boxes and picked list rows; [TEXT] on a box that has the keys. */
+    const val EDGE = 0xFFA0A0A0.toInt()
+
     /** Text the game lights up under the mouse. */
     const val LIT = 0xFFFFFFA0.toInt()
 
@@ -84,6 +93,37 @@ object Theme {
     /** Chest memory. */
     const val AMBER = 0xFFFFBF33.toInt()
 
+    /**
+     * Whether controls look as the game's own now, not as Pane's: text boxes, buttons, icons, boxes on panels, menus.
+     * A mod drawing over the game in its look says so.
+     */
+    var gameLook: () -> Boolean = { false }
+
+    /** A text box's background, [focused] when it has the keys. */
+    internal fun field(g: GuiGraphics, x: Int, y: Int, w: Int, h: Int, focused: Boolean) {
+        if (gameLook()) {
+            well(g, x, y, w, h, if (focused) TEXT else EDGE)
+            return
+        }
+        g.fill(x, y, x + w, y + h, FIELD)
+        if (focused) g.fill(x, y + h - 1, x + w, y + h, ACCENT)
+    }
+
+    /** Black in a line of [edge]: the game's text boxes and picked rows. */
+    fun well(g: GuiGraphics, x: Int, y: Int, w: Int, h: Int, edge: Int = EDGE) {
+        g.fill(x, y, x + w, y + h, alpha(0, 0xFF))
+        g.renderOutline(x, y, w, h, edge)
+    }
+
+    /** The game's button, without its label. */
+    internal fun gameButton(g: GuiGraphics, x: Int, y: Int, w: Int, h: Int, hover: Boolean) {
+        g.fill(x, y, x + w, y + h, alpha(0, 0xFF))
+        g.fill(x + 1, y + 1, x + w - 1, y + h - 1, if (hover) BUTTON_HOVER else BUTTON)
+        g.fill(x + 1, y + 1, x + w - 1, y + 2, BUTTON_LIGHT)
+        g.fill(x + 1, y + 1, x + 2, y + h - 1, BUTTON_LIGHT)
+        g.fill(x + 1, y + h - 2, x + w - 1, y + h - 1, BUTTON_SHADE)
+    }
+
     /** A flat panel, with a 2px stripe of [accent] on its left if given. */
     fun panel(g: GuiGraphics, x: Int, y: Int, w: Int, h: Int, accent: Int? = null) {
         g.fill(x, y, x + w, y + h, PANEL)
@@ -91,13 +131,18 @@ object Theme {
     }
 
     /** A box on a panel, as cards and lists are. */
-    fun box(g: GuiGraphics, x: Int, y: Int, w: Int, h: Int) = g.fill(x, y, x + w, y + h, CARD)
+    fun box(g: GuiGraphics, x: Int, y: Int, w: Int, h: Int) = g.fill(x, y, x + w, y + h, if (gameLook()) alpha(TEXT, 0x14) else CARD)
 
     /** A small heading in capitals, as the panels' sections have. */
     fun heading(g: GuiGraphics, font: Font, text: String, x: Int, y: Int) = g.drawString(font, text.uppercase(), x, y, FAINT, false)
 
     /** A flat button: its label centered, the accent when [primary], lighter under the mouse. */
     fun button(g: GuiGraphics, font: Font, label: String, x: Int, y: Int, w: Int, h: Int, hover: Boolean, primary: Boolean = false) {
+        if (gameLook()) {
+            gameButton(g, x, y, w, h, hover)
+            g.drawString(font, label, x + (w - font.width(label)) / 2, y + (h - 8) / 2, if (hover) LIT else TEXT, true)
+            return
+        }
         val bg = when {
             primary && hover -> ACCENT_HOVER
             primary -> ACCENT

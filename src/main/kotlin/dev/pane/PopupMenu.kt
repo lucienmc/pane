@@ -39,9 +39,6 @@ object PopupMenu {
 
     private class Open(val title: String?, val items: List<Item>, val x: Int, val y: Int, val after: () -> Unit)
 
-    /** Whether menus look as the game's tooltips now, not as Pane's panels: a mod drawing in the game's own look says so. */
-    var gameLook: () -> Boolean = { false }
-
     private var open: Open? = null
 
     /** The open item's own menu, and the item it is of. */
@@ -130,7 +127,7 @@ object PopupMenu {
 
     private fun draw(g: GuiGraphics, font: Font, m: Open, mx: Int, my: Int) {
         val (x, y, w, h) = box(font, m)
-        val game = gameLook()
+        val game = Theme.gameLook()
         if (game) {
             Theme.tooltip(g, x, y, w, h)
         } else {

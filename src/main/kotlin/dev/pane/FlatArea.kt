@@ -118,8 +118,7 @@ class FlatArea(private val font: Font, x: Int, y: Int, w: Int, hint: String, var
         val y = box.y
         val w = box.width
         val h = box.height
-        g.fill(x, y, x + w, y + h, Theme.FIELD)
-        if (box.hasFocus()) g.fill(x, y + h - 1, x + w, y + h, Theme.ACCENT)
+        Theme.field(g, x, y, w, h, box.hasFocus())
         //? if <1.20 || >=1.21.9 && <26 {
         /*box.render(g.raw, mx, my, delta)
         *///?} else if >=26 {

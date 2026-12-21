@@ -43,6 +43,8 @@ cd ../skyblocknet-economy && ./gradlew build
 - `Theme` tokens are the only colors: surfaces (`PANEL`, `CARD`, `RAISED`, `FIELD`, `HOVER`, `TRACK`), text (`TEXT`,
   `MUTED`, `FAINT`), `ACCENT` (Parley's), `DANGER` (under the mouse on what deletes), and hues named by color (`GOLD`, `RED`, `PURPLE`, `TEAL`, `GREEN`,
   `CYAN`, `YELLOW`, `ORANGE`, `AMBER`), each one's KDoc saying which mod or kind of stat it is for.
+- `Theme.gameLook` (a hook a mod sets) turns the shared controls to the game's own look: text boxes black in a line,
+  beveled buttons, menus as tooltips. A new control draws both: ask it, or go through `Theme.field`, `button`, `box`.
 - `Theme.panel` is a panel on a screen; `Theme.card` the same look for something over the game (a HUD timer, a toast).
   Keep both names: callers say which they draw.
 - What only one mod draws stays in that mod, not here: the HUD timer cards and rings, `HudAnchor` and the trader's
@@ -71,7 +73,7 @@ Each is used the same way: a hand-drawn screen draws them each frame, at the pla
 - `Icon`: a 16px icon (`Icon.of(item)`), as toasts and HUD cards take one.
 - `PopupMenu`: the right-click menu, one open at a time, drawn and clicked in screen coordinates; a title (what it is
   about) small at its top inside it, `Item(checked = ...)` toggles, `danger` items in red, `PopupMenu.sub` a menu to
-  the side, `separator()`, `gameLook` for the game's tooltip frame (`Theme.tooltip`) in place of Pane's. At most 220 wide: longer labels are cut.
+  the side, `separator()`, the game's tooltip frame in `Theme.gameLook`. At most 220 wide: longer labels are cut.
 - `Ask` (the game's yes/no screen, then back), `Confirm` (a second click within a few seconds).
 - `PixelIcon`: 9×9 one-color icons drawn at whole scales; a game item stands for anything that is an item.
 - `Slots`: vanilla-textured inventory slots, `face(name)` for a player's face (skin from the server, else `Faces`).

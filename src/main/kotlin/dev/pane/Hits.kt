@@ -53,10 +53,15 @@ class Hits {
      */
     fun icon(g: GuiGraphics, icon: PixelIcon, x: Int, y: Int, mx: Int, my: Int, on: Boolean = false, color: Int = icon.color, size: Int = 14, click: () -> Unit): Int {
         val over = mx in x until x + size && my in y until y + size
-        g.fill(x, y, x + size, y + size, if (on) Theme.alpha(color, 0x40) else if (over) Theme.RAISED_HOVER else Theme.RAISED)
-        if (on) g.fill(x, y + size - 1, x + size, y + size, color)
+        val game = Theme.gameLook()
+        if (game) {
+            Theme.gameButton(g, x, y, size, size, over)
+        } else {
+            g.fill(x, y, x + size, y + size, if (on) Theme.alpha(color, 0x40) else if (over) Theme.RAISED_HOVER else Theme.RAISED)
+            if (on) g.fill(x, y + size - 1, x + size, y + size, color)
+        }
         val at = (size - PixelIcon.SIZE) / 2
-        icon.draw(g, x + at, y + at, 1, if (on) color else if (over) Theme.TEXT else Theme.FAINT)
+        icon.draw(g, x + at, y + at, 1, if (on) color else if (over || game) Theme.TEXT else Theme.FAINT)
         add(x, y, size, size, click = click)
         return size
     }
