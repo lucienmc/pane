@@ -29,6 +29,13 @@ class SettingsScreen(private val mods: List<Settings>, private val parent: Scree
     private var query = ""
     private var scroll = 0
     private var contentHeight = 0
+    private var sideScroll = 0
+    private var sideHeight = 0
+
+    /** The row under the mouse that has more to say than it shows, since when, and that. */
+    private var tipRow: Setting? = null
+    private var tipSince = 0L
+    private var tip: Pair<Setting, String>? = null
 
     private val hits = Hits()
     private var dragging: Hits.Hit? = null
@@ -39,7 +46,7 @@ class SettingsScreen(private val mods: List<Settings>, private val parent: Scree
     private val shown = HashSet<Any>()
     private val errors = HashMap<Any, String>()
 
-    /** Each entry's card height last frame, to draw the card before its rows. */
+    /** Each section's and entry's card height last frame, to draw the card before its rows. */
     private val cardHeights = IdentityHashMap<Any, Int>()
 
     private lateinit var search: FlatField
@@ -53,6 +60,10 @@ class SettingsScreen(private val mods: List<Settings>, private val parent: Scree
     private val cw get() = pw - SIDE
     private val viewTop get() = py + 30
     private val viewBottom get() = py + ph - 6
+
+    /** The sidebar's pages, between the search and Done. */
+    private val sideTop get() = py + 44
+    private val sideBottom get() = py + ph - 30
 
     override fun init() {
         pw = minOf(width - 20, MAX_W)
@@ -76,11 +87,13 @@ class SettingsScreen(private val mods: List<Settings>, private val parent: Scree
         confirm.expired()
         hits.clear()
         shown.clear()
+        tip = null
         Theme.panel(g, px, py, pw, ph, mods.singleOrNull()?.color)
         drawSidebar(g, mx, my)
         drawContent(g, mx, my, delta)
         for ((key, f) in fields) if (key !in shown) f.shown = false
         super.render(g, mx, my, delta)
+        drawTip(g, mx, my)
         PopupMenu.render(g, font, mx, my)
     }
 
@@ -90,7 +103,9 @@ class SettingsScreen(private val mods: List<Settings>, private val parent: Scree
         g.fill(px + SIDE - 1, py, px + SIDE, py + ph, Theme.CARD)
         var y = py + 8
         if (mods.size == 1) g.drawString(font, mods[0].title, px + 10, y, Theme.TEXT, false)
-        y = py + 46
+        g.enableScissor(px, sideTop, px + SIDE, sideBottom)
+        val first = hits.size
+        y = sideTop + 2 - sideScroll
         for (mod in mods) {
             if (mods.size > 1) {
                 g.fill(px + 8, y, px + 10, y + 9, mod.color)
@@ -99,7 +114,7 @@ class SettingsScreen(private val mods: List<Settings>, private val parent: Scree
             }
             for (p in mod.pages) {
                 val picked = query.isBlank() && p === page
-                val over = mx in px + 4 until px + SIDE - 4 && my in y until y + PAGE_H
+                val over = mx in px + 4 until px + SIDE - 4 && my in y until y + PAGE_H && my in sideTop until sideBottom
                 if (picked) g.fill(px + 4, y, px + SIDE - 4, y + PAGE_H, Theme.RAISED)
                 if (over && !picked) g.fill(px + 4, y, px + SIDE - 4, y + PAGE_H, Theme.HOVER)
                 var tx = px + 10
@@ -118,6 +133,93 @@ class SettingsScreen(private val mods: List<Settings>, private val parent: Scree
             }
             y += 6
         }
+        hits.retainSince(first) { it.y + it.h > sideTop && it.y < sideBottom }
+        g.disableScissor()
+        sideHeight = y - 6 + sideScroll - sideTop
+        val view = sideBottom - sideTop
+        sideScroll = sideScroll.coerceIn(0, maxOf(0, sideHeight - view))
+        scrollBar(g, px + SIDE - 3, sideTop, view, sideHeight, sideScroll)
+    }
+
+    /** A thin bar at [x] for a [view] tall look on [content], where there is more than fits. */
+    private fun scrollBar(g: GuiGraphics, x: Int, top: Int, view: Int, content: Int, at: Int) {
+        if (content <= view) return
+        val h = maxOf(12, view * view / content)
+        val y = top + (view - h) * at / (content - view)
+        g.fill(x, y, x + 2, y + h, Theme.RAISED_HOVER)
+    }
+
+    /** All of a cut description, by the mouse once it rests on the row. */
+    private fun drawTip(g: GuiGraphics, mx: Int, my: Int) {
+        val now = System.currentTimeMillis()
+        val (row, text) = tip ?: run {
+            tipRow = null
+            return
+        }
+        if (row !== tipRow) {
+            tipRow = row
+            tipSince = now
+        }
+        if (now - tipSince < TIP_MS || PopupMenu.isOpen() || dragging != null) return
+        val lines = wrap(text, TIP_W)
+        val w = lines.maxOf { font.width(it) } + 12
+        val h = lines.size * 10 + 10
+        val x = (mx + 10).coerceAtMost(width - w - 4)
+        // under the mouse, over it where there is no room
+        val y = if (my + 14 + h < height - 4) my + 14 else maxOf(4, my - 8 - h)
+        g.pose().pushPose()
+        g.pose().translate(0f, 0f, 400f)
+        g.fill(x - 1, y - 1, x + w + 1, y + h + 1, Theme.RAISED_HOVER)
+        g.fill(x, y, x + w, y + h, Theme.CARD)
+        for ((i, line) in lines.withIndex()) g.drawString(font, line, x + 6, y + 6 + i * 10, Theme.TEXT, false)
+        g.pose().popPose()
+    }
+
+    /**
+     * What a row shows of its description: the first sentence, two lines at most, "…" where there is more, which
+     * hovering the row then shows. All of it for what can't be undone.
+     */
+    private fun description(row: Setting, width: Int): List<String> {
+        val all = row.description ?: return emptyList()
+        if (row is Action && row.confirm) return wrap(all, width)
+        val brief = brief(all)
+        val lines = wrap(brief, width - font.width(" …"))
+        if (!cut(all, brief, lines.size)) return lines
+        return lines.take(DESC_LINES).let { it.dropLast(1) + (it.last().trimEnd() + " …") }
+    }
+
+    private fun cut(all: String, brief: String, lines: Int) = brief.length < all.trimEnd('.').length || lines > DESC_LINES
+
+    /** The mouse is on [row], its description [width] wide: what it leaves out is told by the mouse. */
+    private fun hover(row: Setting, width: Int) {
+        val all = row.description ?: return
+        if (row is Action && row.confirm) return
+        val brief = brief(all)
+        if (cut(all, brief, wrap(brief, width - font.width(" …")).size)) tip = row to all
+    }
+
+    /** A section's [rows] on a card under its [title], a line between them; their height. */
+    private fun drawSection(g: GuiGraphics, s: Section, title: String?, rows: List<Setting>, x: Int, y0: Int, w: Int, mx: Int, my: Int, delta: Float): Int {
+        var y = y0
+        if (title != null) {
+            g.drawString(font, Theme.fit(font, title, w), x - 6, y + 3, Theme.MUTED, false)
+            y += 15
+        }
+        // entries are cards of their own
+        val card = rows.none { it is Entries<*> }
+        if (card) cardHeights[s]?.let { Theme.box(g, x - 8, y, w + 14, it) }
+        val top = y
+        y += 2
+        for ((i, r) in rows.withIndex()) {
+            if (card && i > 0) {
+                g.fill(x, y, x + w, y + 1, Theme.alpha(Theme.TEXT, 0x0C))
+                y++
+            }
+            y += drawRow(g, r, x, y, w, mx, my, delta)
+        }
+        y += 2
+        cardHeights[s] = y - top
+        return y + 10 - y0
     }
 
     // ---- the content: a page, or what search found
@@ -150,22 +252,15 @@ class SettingsScreen(private val mods: List<Settings>, private val parent: Scree
                 val rows = s.rows.filter { it.shownIf() && (it.matches(query) || s.title?.contains(query.trim(), true) == true) }
                 if (rows.isEmpty()) continue
                 found = true
-                Theme.heading(g, font, listOfNotNull(if (mods.size > 1) mod.title else null, pg.name, s.title).joinToString(" · "), x, y + 4)
-                y += 16
-                for (r in rows) y += drawRow(g, r, x, y, w, mx, my, delta)
-                y += 8
+                val title = listOfNotNull(if (mods.size > 1) mod.title else null, pg.name, s.title).joinToString(" › ")
+                y += drawSection(g, s, title, rows, x, y, w, mx, my, delta)
             }
             if (!found) g.drawString(font, "Nothing found", x, y + 4, Theme.FAINT, false)
         } else if (p != null) {
             for (s in p.sections) {
                 val rows = s.rows.filter { it.shownIf() }
                 if (rows.isEmpty()) continue
-                s.title?.let {
-                    Theme.heading(g, font, it, x, y + 4)
-                    y += 16
-                }
-                for (r in rows) y += drawRow(g, r, x, y, w, mx, my, delta)
-                y += 8
+                y += drawSection(g, s, s.title, rows, x, y, w, mx, my, delta)
             }
         }
         contentHeight = y + scroll - viewTop
@@ -175,11 +270,7 @@ class SettingsScreen(private val mods: List<Settings>, private val parent: Scree
 
         val view = viewBottom - viewTop
         scroll = scroll.coerceIn(0, maxOf(0, contentHeight - view))
-        if (contentHeight > view) {
-            val barH = maxOf(12, view * view / contentHeight)
-            val barY = viewTop + (view - barH) * scroll / (contentHeight - view)
-            g.fill(cx + cw - 4, barY, cx + cw - 2, barY + barH, Theme.RAISED)
-        }
+        scrollBar(g, cx + cw - 4, viewTop, view, contentHeight, scroll)
     }
 
     private fun resetPage(p: Page) {
@@ -212,14 +303,17 @@ class SettingsScreen(private val mods: List<Settings>, private val parent: Scree
         val wide = row is Text && row.wide
         val control = if (wide) 0 else controlWidth(row, w)
         val labelW = w - control - 22
-        val desc = row.description?.let { wrap(it, if (wide) w else labelW).take(3) }.orEmpty()
+        val desc = description(row, if (wide) w else labelW)
         var h = 22 + desc.size * 10
         val fieldY = y + h
         if (wide) h += 20 + if (errors[row] != null) 10 else 0
         if (!wide && errors[row] != null) h += 10
 
         val over = mx in x - 6 until x + w + 4 && my in y until y + h && my in viewTop until viewBottom
-        if (over) g.fill(x - 6, y, x + w + 4, y + h, Theme.HOVER)
+        if (over) {
+            g.fill(x - 6, y, x + w + 4, y + h, Theme.HOVER)
+            hover(row, if (wide) w else labelW)
+        }
         // a switch's whole row flips it; first, so the reset by it wins
         if (row is Toggle) hits.add(x - 6, y, w + 10, h) { row.put(!row.get()) }
         if (row.changed) g.fill(x - 6, y + 2, x - 4, y + h - 2, Theme.ACCENT)
@@ -227,7 +321,7 @@ class SettingsScreen(private val mods: List<Settings>, private val parent: Scree
         val label = Theme.fit(font, row.label, (if (wide) w else labelW) - tagW)
         g.drawString(font, label, x, y + 7, Theme.TEXT, false)
         row.tag?.let { tag(g, it, row.tagColor, x + font.width(label) + 5, y + 6) }
-        for ((i, line) in desc.withIndex()) g.drawString(font, line, x, y + 19 + i * 10, Theme.FAINT, false)
+        for ((i, line) in desc.withIndex()) g.drawString(font, line, x, y + 19 + i * 10, Theme.MUTED, false)
 
         // the reset, by the control
         if (row.changed) {
@@ -519,9 +613,10 @@ class SettingsScreen(private val mods: List<Settings>, private val parent: Scree
     /** A list's label, description and reset; their height. */
     private fun drawListHeader(g: GuiGraphics, row: Setting, x: Int, y: Int, w: Int, mx: Int, my: Int): Int {
         g.drawString(font, Theme.fit(font, row.label, w - 20), x, y + 7, Theme.TEXT, false)
-        val desc = row.description?.let { wrap(it, w).take(3) }.orEmpty()
-        for ((i, line) in desc.withIndex()) g.drawString(font, line, x, y + 19 + i * 10, Theme.FAINT, false)
+        val desc = description(row, w)
+        for ((i, line) in desc.withIndex()) g.drawString(font, line, x, y + 19 + i * 10, Theme.MUTED, false)
         val h = 22 + desc.size * 10
+        if (mx in x - 6 until x + w + 4 && my in y until y + h && my in viewTop until viewBottom) hover(row, w)
         if (row.changed) {
             g.fill(x - 6, y + 2, x - 4, y + h - 2, Theme.ACCENT)
             val rx = x + w - 10
@@ -595,6 +690,10 @@ class SettingsScreen(private val mods: List<Settings>, private val parent: Scree
             scroll = (scroll - (delta * 20).toInt()).coerceIn(0, maxOf(0, contentHeight - (viewBottom - viewTop)))
             return true
         }
+        if (mx >= px && my.toInt() in sideTop until sideBottom) {
+            sideScroll = (sideScroll - (delta * 20).toInt()).coerceIn(0, maxOf(0, sideHeight - (sideBottom - sideTop)))
+            return true
+        }
         return super.mouseScrolled(mx, my, delta)
     }
 
@@ -633,5 +732,10 @@ class SettingsScreen(private val mods: List<Settings>, private val parent: Scree
         const val CARD_HEAD = 18
         const val RESET = "↺"
         const val TAG_SCALE = 0.75f
+
+        /** A row's description at most, the tooltip with all of it, and how long the mouse rests before it. */
+        const val DESC_LINES = 2
+        const val TIP_W = 240
+        const val TIP_MS = 350L
     }
 }

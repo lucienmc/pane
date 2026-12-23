@@ -10,7 +10,10 @@ import kotlin.reflect.KMutableProperty1
  * ([settings]) and drawn by [SettingsScreen]; this is only what they are.
  */
 sealed class Setting(val label: String) {
-    /** A line or two under the label: what it does, when it isn't plain from the label. */
+    /**
+     * What it does, when it isn't plain from the label. Its first sentence is under the label ([brief]), so that one says
+     * what matters most; all of it shows on hovering the row.
+     */
     var description: String? = null
 
     /** More words search finds it by. */
@@ -43,6 +46,12 @@ sealed class Setting(val label: String) {
             keywords.any { it.contains(q, ignoreCase = true) }
     }
 }
+
+/** A description's first sentence, without its full stop: what its row shows of it. */
+internal fun brief(description: String): String = SENTENCE_END.split(description, 2).first().trimEnd('.')
+
+/** A full stop with a new sentence after it, not one in "v1.2" or before a small letter. */
+private val SENTENCE_END = Regex("\\.\\s+(?=\\p{Lu})")
 
 /** A row with one value: read with [get], changed with [put], [default] what reset puts back. */
 sealed class ValueSetting<T>(

@@ -148,4 +148,11 @@ class SettingsTest {
         assertNull(n.parse("11"))
         assertNull(n.parse("x"))
     }
+
+    @Test
+    fun rowsShowTheFirstSentence() {
+        assertEquals("Older ones go when you next join", brief("Older ones go when you next join. DMs are kept always"))
+        assertEquals("As qwen2.5:3b, or e.g. another", brief("As qwen2.5:3b, or e.g. another"))
+        assertEquals("One sentence", brief("One sentence."))
+    }
 }

@@ -84,7 +84,8 @@ Mods' settings screens, in place of Cloth Config. A mod describes its settings w
 (`settings(title, color, model, defaults) { page { section { toggle(...); choice(...); slider(...); text(...);
 regex(...); number(...); swatches(...); action(...); custom(...); lines(...); entries(...) } } }`), its rows bound to
 its config by property (`Config::field`), reset to a defaults object. `SettingsScreen` shows one mod's or several (a
-hub): pages in a sidebar, search over every row (typing anywhere searches), a changed row marked with the accent's
+hub): pages in a sidebar that scrolls, a section's rows on a card, of a description only its first sentence (all of it on
+hovering the row, so put what matters first), search over every row (typing anywhere searches), a changed row marked with the accent's
 2px stripe and a reset, a row's `tag` a small colored word after its label (Parley marks what sends something with
 it). Changes apply at once (`onChange`); `onSave` on closing. The model (`Setting.kt`,
 `Settings.kt`) is tested without the game (`SettingsTest`); keep new logic testable the same way.
