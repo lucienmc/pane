@@ -48,7 +48,7 @@ kotlin {
 
 tasks.test { useJUnitPlatform() }
 
-// dev.pane:pane:<version>+<game version> in the local Maven repository: what Parley's versions build against
+// dev.pane:pane:<version>+<game version> in the local Maven repository: what Psst's versions build against
 // (cd ../pane && ./gradlew publishToMavenLocal)
 publishing {
     publications {

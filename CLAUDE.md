@@ -1,6 +1,6 @@
 # Pane
 
-The shared look of Parley (`../parley`) and the Skynet mods (`../skyblocknet-economy`): `Theme` tokens, flat
+The shared look of Psst (`../psst`) and the Skynet mods (`../skyblocknet-economy`): `Theme` tokens, flat
 panels, hand-drawn controls, popup menus, dialogs, pixel icons, players' faces, and a settings kit that replaces
 Cloth Config. Client library mod: Fabric, Minecraft 1.19.2, 1.20.1, 1.21.1, 1.21.11 and 26.4.1 from one source tree (Stonecutter),
 Mojang names, Kotlin. Depends on nothing but Fabric.
@@ -12,7 +12,7 @@ Brand and design system: https://claude.ai/artifact/6RqCf1CHdVzaHbAKCY2mgw
 ```sh
 ./gradlew build                                   # Pane alone, every game version, with the settings kit's tests
 ./gradlew :26.4.1:build                           # one version: versions/26.4.1/build/libs/
-cd ../parley && ./gradlew build                   # then both users: a change here is a change for them
+cd ../psst && ./gradlew build                   # then both users: a change here is a change for them
 cd ../skyblocknet-economy && ./gradlew build
 ```
 
@@ -30,18 +30,18 @@ cd ../skyblocknet-economy && ./gradlew build
   types; new code uses them rather than adding blocks.
 - skyblocknet-economy takes this folder in as its `:pane` project with `build.gradle`: the 1.20.1 build of `src/`
   as it is. So `build.gradle` names its plugins without versions (they are in the build that takes it in), and
-  nothing in it knows Stonecutter. Parley's own multi-version build uses each version's jar from `mavenLocal()`:
-  `./gradlew publishToMavenLocal` here after a change (and see Parley's CLAUDE.md for Loom's cached copy).
+  nothing in it knows Stonecutter. Psst's own multi-version build uses each version's jar from `mavenLocal()`:
+  `./gradlew publishToMavenLocal` here after a change (and see Psst's CLAUDE.md for Loom's cached copy).
 - To see a change in the game, build and install from `../skyblocknet-economy` (`dev/reload.sh`); a new class or
   field needs the game restarted, hot swap only changes method bodies.
-- Commit Pane before a user of what is new in it: Parley and the economy build against the checkout beside them.
+- Commit Pane before a user of what is new in it: Psst and the economy build against the checkout beside them.
 
 ## Rules
 
 - **Nothing here knows a mod's features.** Pane draws; what a feature means stays in its mod. A control two screens
   need belongs here, so the mods draw none by hand.
 - `Theme` tokens are the only colors: surfaces (`PANEL`, `CARD`, `RAISED`, `FIELD`, `HOVER`, `TRACK`), text (`TEXT`,
-  `MUTED`, `FAINT`), `ACCENT` (Parley's), `DANGER` (under the mouse on what deletes), and hues named by color (`GOLD`, `RED`, `PURPLE`, `TEAL`, `GREEN`,
+  `MUTED`, `FAINT`), `ACCENT` (Psst's), `DANGER` (under the mouse on what deletes), and hues named by color (`GOLD`, `RED`, `PURPLE`, `TEAL`, `GREEN`,
   `CYAN`, `YELLOW`, `ORANGE`, `AMBER`), each one's KDoc saying which mod or kind of stat it is for.
 - `Theme.gameLook` (a hook a mod sets) turns the shared controls to the game's own look: text boxes black in a line,
   beveled buttons, menus as tooltips. A new control draws both: ask it, or go through `Theme.field`, `button`, `box`.
@@ -49,7 +49,7 @@ cd ../skyblocknet-economy && ./gradlew build
   Keep both names: callers say which they draw.
 - What only one mod draws stays in that mod, not here: the HUD timer cards and rings, `HudAnchor` and the trader's
   face live in the economy's `core`, its stat rows in `bot`. `Fmt` (money, durations), `Vignette` and `Confirm` are
-  here because two of the Skynet mods use each and they share nothing else; Parley uses none of the three.
+  here because two of the Skynet mods use each and they share nothing else; Psst uses none of the three.
 - Data in `<game dir>/pane/` (only `faces.json`, the skins looked up for players not in the player list).
 - Kotlin, ktlint_official style, `java`/`javax`/`kotlin` imports last; nothing runs ktlint yet and lines go to about
   160 columns. No migration code. No em dash in UI text, comments or commit messages. KDoc in the codebase's voice:
@@ -86,6 +86,6 @@ regex(...); number(...); swatches(...); action(...); custom(...); lines(...); en
 its config by property (`Config::field`), reset to a defaults object. `SettingsScreen` shows one mod's or several (a
 hub): pages in a sidebar that scrolls, a section's rows on a card, of a description only its first sentence (all of it on
 hovering the row, so put what matters first), search over every row (typing anywhere searches), a changed row marked with the accent's
-2px stripe and a reset, a row's `tag` a small colored word after its label (Parley marks what sends something with
+2px stripe and a reset, a row's `tag` a small colored word after its label (Psst marks what sends something with
 it). Changes apply at once (`onChange`); `onSave` on closing. The model (`Setting.kt`,
 `Settings.kt`) is tested without the game (`SettingsTest`); keep new logic testable the same way.

@@ -1,6 +1,6 @@
 package dev.pane.compat
 
-// 1.20.1's GuiGraphics, on a game version that draws another way: Pane's and Parley's drawing is written for 1.20.1,
+// 1.20.1's GuiGraphics, on a game version that draws another way: Pane's and Psst's drawing is written for 1.20.1,
 // and Stonecutter points their GuiGraphics import here where the game's differs (stonecutter.gradle.kts). Only what
 // they use is here. 1.20.1 and 1.21.1 draw with the game's own, so this file is empty for them.
 //

@@ -39,7 +39,7 @@ object Theme {
     /** A text field's background. */
     const val FIELD = 0xFF2B2D31.toInt()
 
-    /** The accent: picked, progress, buttons; Parley's color. */
+    /** The accent: picked, progress, buttons; Psst's color. */
     const val ACCENT = 0xFF5865F2.toInt()
 
     /** A bar's empty part. */

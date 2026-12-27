@@ -9,13 +9,13 @@ import kotlin.reflect.KMutableProperty1
  * after each); [onSave] when the screen closes. Made fresh each time the screen opens, so defaults are read once.
  *
  * ```
- * settings("Parley", Theme.ACCENT, { Parley.config }, { Parley.defaults() }) {
+ * settings("Psst", Theme.ACCENT, { Psst.config }, { Psst.defaults() }) {
  *     page("DMs", PixelIcon.DMS) {
  *         section("Alerts") {
- *             toggle("Toast for a new DM", ParleyConfig::dmToasts)
+ *             toggle("Toast for a new DM", PsstConfig::dmToasts)
  *         }
  *     }
- *     onSave = { Parley.config.save() }
+ *     onSave = { Psst.config.save() }
  * }
  * ```
  */
