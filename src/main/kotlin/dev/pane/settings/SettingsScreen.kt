@@ -662,7 +662,7 @@ class SettingsScreen(private val mods: List<Settings>, private val parent: Scree
         if (PopupMenu.click(mx, my)) return true
         if (super.mouseClicked(mx, my, button)) return true
         focused = null
-        if (button != 0) return false
+        if (button != InputConstants.MOUSE_BUTTON_LEFT) return false
         val hit = hits.at(mx, my) ?: return false
         if (hit.drag != null) {
             dragging = hit

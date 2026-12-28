@@ -1,6 +1,6 @@
 # Pane
 
-The shared look of Psst (`../psst`) and the Skynet mods (`../skyblocknet-economy`): `Theme` tokens, flat
+The shared look of Psst (`../psst`) and the Skynet mods (`../skynet`): `Theme` tokens, flat
 panels, hand-drawn controls, popup menus, dialogs, pixel icons, players' faces, and a settings kit that replaces
 Cloth Config. Client library mod: Fabric, Minecraft 1.19.2, 1.20.1, 1.21.1, 1.21.11 and 26.4.1 from one source tree (Stonecutter),
 Mojang names, Kotlin. Depends on nothing but Fabric.
@@ -13,7 +13,7 @@ Brand and design system: https://claude.ai/artifact/6RqCf1CHdVzaHbAKCY2mgw
 ./gradlew build                                   # Pane alone, every game version, with the settings kit's tests
 ./gradlew :26.4.1:build                           # one version: versions/26.4.1/build/libs/
 cd ../psst && ./gradlew build                   # then both users: a change here is a change for them
-cd ../skyblocknet-economy && ./gradlew build
+cd ../skynet && ./gradlew build
 ```
 
 - **Versions.** `stonecutter.properties.toml` lists them (Fabric API, the range the jar says it runs on);
@@ -28,11 +28,11 @@ cd ../skyblocknet-economy && ./gradlew build
   game's own `EditBox` (`focus`, `press`, `type`); `FlatButton.tooltip`; `Ids.vanilla` a game resource id. A screen
   extends `PaneScreen`, never `Screen`. Version blocks stay in these and in the few places that need the game's own
   types; new code uses them rather than adding blocks.
-- skyblocknet-economy takes this folder in as its `:pane` project with `build.gradle`: the 1.20.1 build of `src/`
+- skynet takes this folder in as its `:pane` project with `build.gradle`: the 1.20.1 build of `src/`
   as it is. So `build.gradle` names its plugins without versions (they are in the build that takes it in), and
   nothing in it knows Stonecutter. Psst's own multi-version build uses each version's jar from `mavenLocal()`:
   `./gradlew publishToMavenLocal` here after a change (and see Psst's CLAUDE.md for Loom's cached copy).
-- To see a change in the game, build and install from `../skyblocknet-economy` (`dev/reload.sh`); a new class or
+- To see a change in the game, build and install from `../skynet` (`dev/reload.sh`); a new class or
   field needs the game restarted, hot swap only changes method bodies.
 - Commit Pane before a user of what is new in it: Psst and the economy build against the checkout beside them.
 

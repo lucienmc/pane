@@ -1,5 +1,5 @@
 # Each Minecraft version Pane is built for: its Fabric API, the range of game versions the jar says it runs on.
-mod.version = "0.1.0"
+mod.version = "0.1.1"
 deps.fabric_loader = "0.16.14"
 deps.fabric_kotlin = "1.14.2+kotlin.2.4.21"
 loomx.loom_version = "1.19.7"

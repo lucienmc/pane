@@ -1,5 +1,5 @@
 // Pane alone, built for every Minecraft version in stonecutter.properties.toml (Stonecutter: one source tree, version
-// blocks in comments). Other builds (psst, skyblocknet-economy) take it in as their ':pane' project from ../pane with
+// blocks in comments). Other builds (psst, skynet) take it in as their ':pane' project from ../pane with
 // build.gradle, the version checked in (vcsVersion); they don't read this file.
 pluginManagement {
     repositories {
